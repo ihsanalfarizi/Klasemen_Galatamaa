@@ -835,7 +835,7 @@ function timerTick(){
         else if(sec<=10){cdAlert(String(sec),'num',1300);beep(sec<=3?1500:1200,.18,.35)}}}
     if(tRemain<=0){tRemain=0;tState='end';timerEnded=true;markClan();cdAlert('WAKTU HABIS','end',6000);[[1200,0],[1200,.45],[1200,.9]].forEach(([f,a])=>beep(f,.3,.3,a));beep(900,.8,.3,1.35);setTimeout(function(){if(tState==='end'&&window.showPodium)showPodium()},2800)}
   }
-  timerUI();
+  timerUI();timerSave();
 }
 function timerReset(){if(window.closePodium)closePodium();tState='idle';tRemain=tDur;tWarned=false;lastCd=null;lastSec=null;timerEnded=false;cdHide();markClan();timerUI()}
 tPlay.addEventListener('click',()=>{
@@ -852,6 +852,37 @@ $('tOk').addEventListener('click',()=>{
   const v=id=>Math.max(0,parseInt($(id).value,10)||0),total=(v('tH')*3600+v('tM')*60+v('tS'))*1000;
   if(total>0){tDur=total;timerReset()}closeAll();
 });
+// ===== Simpan & pulihkan timer (tetap jalan saat halaman di-refresh) =====
+const TKEY='galTimer_v1';let _tSig='';
+function timerSave(){
+  try{
+    const sig=[tState,tDur,tEnd,cdEnd,tState==='run'?'':Math.round(tRemain)].join('|');
+    if(sig===_tSig)return;_tSig=sig;
+    localStorage.setItem(TKEY,JSON.stringify({s:tState,d:tDur,r:tRemain,e:tEnd,c:cdEnd,w:tWarned}));
+  }catch(e){}
+}
+function timerRestore(){
+  try{
+    const o=JSON.parse(localStorage.getItem(TKEY)||'null');if(!o)return;
+    const now=Date.now();
+    if(o.d>0)tDur=o.d;
+    tRemain=(typeof o.r==='number'&&o.r>=0)?o.r:tDur;tWarned=!!o.w;
+    if(o.s==='run'){
+      tRemain=o.e-now;
+      if(tRemain>0){tState='run';tEnd=o.e}
+      else{tRemain=0;tState='end';timerEnded=true;markClan()}   // waktu habis saat halaman ditutup
+    }else if(o.s==='cd'){
+      if(o.c>now){tState='cd';cdEnd=o.c}
+      else{ // countdown 5 detik sudah lewat -> langsung berjalan, kurangi selisihnya
+        tEnd=o.c+tRemain;tRemain=tEnd-now;
+        if(tRemain>0)tState='run';else{tRemain=0;tState='end';timerEnded=true;markClan()}
+      }
+    }else if(o.s==='paused'){tState='paused'}
+    else if(o.s==='end'){tState='end';tRemain=0;timerEnded=true;markClan()}
+    if(tState==='run'&&tRemain<=WARN_MS)tWarned=true;
+  }catch(e){}
+}
+timerRestore();
 setInterval(timerTick,200);timerUI();
 
 // ===== Mode, tema, skala =====
