@@ -358,6 +358,9 @@ for(i=0;i<8;i++)hs[i]=(hs[i]+o[i])|0}
 for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hs[i]>>(j*8))&255;res+=(b<16?'0':'')+b.toString(16)}return res}
 function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<8;i++)s+=A[parseInt(h.substr(i*2,2),16)%32];return 'GALTAM-'+s.slice(0,4)+'-'+s.slice(4)}
 
+  // Token tetap: valid di perangkat mana pun (cocok untuk warnet yang di-reset)
+  var FIXED=['GALTAM-EW8R-AGQU','GALTAM-PRLY-FRFS','GALTAM-LJV3-EY2X','GALTAM-GH3C-RXQW','GALTAM-5FFW-QUE8'];
+  function isFixed(v){return FIXED.indexOf(String(v||'').trim().toUpperCase())>-1}
   var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',DK='galDev',TK='galTokenOK',dev='';
   function gs(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}if(!v){var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));if(m)v=decodeURIComponent(m[1])}return v}
   function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}try{document.cookie=k+'='+encodeURIComponent(v)+';max-age=315360000;path=/;SameSite=Lax'}catch(e){}}
@@ -369,7 +372,8 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
   }
   ss(DK,dev);var ok=makeToken(SECRET,dev),gate=document.getElementById('gate');
   function open(){gate.remove()}
-  if(gs(TK)===ok){ss(TK,ok);open();return}
+  var saved=gs(TK);
+  if(saved===ok||isFixed(saved)){ss(TK,saved);open();return}
   document.getElementById('gateDev').textContent=dev;
   var cb=document.getElementById('gateCopy');
   cb.addEventListener('click',function(){
@@ -379,10 +383,10 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
   });
   var inp=document.getElementById('gateInp'),err=document.getElementById('gateErr');
   function check(){
-    var v=inp.value.trim().toUpperCase();
+    var v=inp.value.replace(/\s+/g,'').toUpperCase();
     if(!v){err.textContent='Token belum diisi.';return}
-    if(v!==ok){err.textContent='Token tidak valid untuk perangkat ini.';return}
-    ss(TK,ok);
+    if(v!==ok&&!isFixed(v)){err.textContent='Token tidak valid untuk perangkat ini.';return}
+    ss(TK,v);
     open();
   }
   document.getElementById('gateBtn').addEventListener('click',check);
@@ -786,18 +790,18 @@ function render(){
 }
 
 // ===== Input USN / MAP =====
-function autoGrow(input){
+function autoGrow(input,minEm,padEm){
   const m=mk('span');m.style.cssText='position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0';input.parentNode.appendChild(m);
   const fit=()=>{const cs=getComputedStyle(input);m.style.font=cs.font;m.style.textTransform=cs.textTransform;m.textContent=input.value||input.placeholder;
-    const fs=parseFloat(cs.fontSize),ex=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4;
-    input.style.width=Math.min(Math.max(m.offsetWidth+ex,fs*3.6),fs*40)+'px'};
+    const fs=parseFloat(cs.fontSize),ex=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+4+fs*(padEm||0);
+    input.style.width=Math.min(Math.max(m.offsetWidth+ex,fs*(minEm||3.6)),fs*40)+'px'};
   input.addEventListener('input',fit);input.addEventListener('change',fit);input.fitSize=fit;fit();
   if(document.fonts)document.fonts.ready.then(fit);
 }
 autoGrow($('addUsn'));
 const mapIn=$('addMap');
 ['Sisyphus Isle','Planet Observatory','Megalodon','Creater','Glacial'].forEach(n=>{const o=mk('option');o.value=n.toUpperCase();$('mapList').appendChild(o)});
-autoGrow(mapIn);let mapPrev='';
+autoGrow(mapIn,6.5,1.2);let mapPrev='';
 mapIn.addEventListener('focus',()=>{mapPrev=mapIn.value;if(mapIn.value){mapIn.value='';mapIn.fitSize()}});
 mapIn.addEventListener('blur',()=>{if(!mapIn.value.trim()&&mapPrev)mapIn.value=mapPrev;mapPrev='';mapIn.fitSize()});
 mapIn.addEventListener('input',()=>{mapPrev=''});
