@@ -155,6 +155,9 @@ html[data-theme=dark] .pm-minus{background:#3B1E1E;color:#FF8A80}
 .timer-btns svg{width:1.5em;height:1.5em;pointer-events:none}#tPlay{background:#E6F5EC;border-color:var(--green);color:var(--green)}
 .t-fields{display:flex;gap:12px;margin:12px 0}.t-fields label{flex:1;font-weight:700;font-size:20px;display:flex;flex-direction:column;gap:6px;text-align:center}
 .t-fields input{width:100%;font-weight:800;font-size:32px;font-family:inherit;text-align:center;border:2px solid var(--head-bg);border-radius:8px;padding:6px 0;background:var(--cell-bg);color:var(--ink)}
+.t-sec{border-top:2px solid var(--head-bg);margin-top:14px;padding-top:12px}.t-sec h4{margin:0 0 8px;font-size:17px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.t-sec h4 small{font-weight:700;font-size:13px;opacity:.75}
+.t-chips{display:flex;gap:8px;margin-bottom:10px}.t-chips button,.t-addrow button{flex:1;font-family:inherit;font-weight:800;font-size:18px;padding:8px 4px;border:2px solid var(--green);border-radius:8px;background:var(--cell-bg);color:var(--green);cursor:pointer}.t-chips button:hover,.t-addrow button:hover{filter:brightness(1.15)}
+.t-addrow{display:flex;gap:8px;align-items:center}.t-addrow input,.t-cdrow input{width:100%;min-width:0;font-weight:800;font-size:22px;font-family:inherit;text-align:center;border:2px solid var(--head-bg);border-radius:8px;padding:5px 0;background:var(--cell-bg);color:var(--ink)}.t-addrow span,.t-cdrow span{font-weight:700;font-size:15px;white-space:nowrap}.t-addrow button{flex:0 0 auto;padding:8px 14px}.t-cdrow{display:flex;gap:8px;align-items:center}.t-cdrow input{max-width:90px}
 .cd-alert{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.8);z-index:120;pointer-events:none;opacity:0;transition:.15s;font-weight:800;color:#fff;background:rgba(20,20,20,.88);border:3px solid #fff;border-radius:14px;padding:.2em .7em;font-size:34px;white-space:nowrap}
 .cd-alert.show{opacity:1;transform:translate(-50%,-50%) scale(1)}.cd-alert.warn{background:#E65100}.cd-alert.num{font-size:84px;background:#C62828}.cd-alert.end{background:#B71C1C}
 
@@ -458,7 +461,7 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
 
 <div class="modal-overlay" id="histModal"><div class="modal-box"><div class="modal-head"><div class="modal-title">History<small id="histSub"></small></div><button type="button" class="modal-close" data-close>✕</button></div><div class="modal-body" id="histBody"></div></div></div>
 <div class="modal-overlay" id="admModal"><div class="modal-box"><div class="modal-head" style="background:#263238"><div class="modal-title">Menu Admin<small>Total angka di kolom Pay</small></div><button type="button" class="modal-close" data-close>✕</button></div><div class="modal-body" id="admBody"></div></div></div>
-<div class="modal-overlay" id="tModal"><div class="modal-box" style="max-width:420px"><div class="modal-head"><div class="modal-title">Atur Waktu<small>Durasi timer</small></div><button type="button" class="modal-close" data-close>✕</button></div><div class="modal-body"><div class="t-fields"><label>Jam<input type="number" id="tH" min="0" max="99"></label><label>Menit<input type="number" id="tM" min="0" max="59"></label><label>Detik<input type="number" id="tS" min="0" max="59"></label></div><div style="text-align:right"><button type="button" class="fish-ok" id="tOk">Simpan</button></div></div></div></div>
+<div class="modal-overlay" id="tModal"><div class="modal-box" style="max-width:420px"><div class="modal-head"><div class="modal-title">Atur Waktu<small>Durasi timer</small></div><button type="button" class="modal-close" data-close>✕</button></div><div class="modal-body"><div class="t-fields"><label>Jam<input type="number" id="tH" min="0" max="99"></label><label>Menit<input type="number" id="tM" min="0" max="59"></label><label>Detik<input type="number" id="tS" min="0" max="59"></label></div><div class="t-sec"><h4>Countdown sebelum mulai<small>0 = langsung jalan</small></h4><div class="t-cdrow"><input type="number" id="tCd" min="0" max="60" value="5"><span>detik</span></div></div><div class="t-sec"><h4>Tambah waktu<small id="tLeft"></small></h4><div class="t-chips"><button type="button" data-add="30">+30 dtk</button><button type="button" data-add="60">+1 mnt</button><button type="button" data-add="300">+5 mnt</button></div><div class="t-addrow"><input type="number" id="tAddM" min="0" max="999" placeholder="0"><span>mnt</span><input type="number" id="tAddS" min="0" max="59" placeholder="0"><span>dtk</span><button type="button" id="tAddBtn">Tambah</button></div></div><div style="text-align:right;margin-top:14px"><button type="button" class="fish-ok" id="tOk">Simpan</button></div></div></div></div>
 <div class="modal-overlay" id="fishModal"><div class="modal-box"><div class="modal-head"><div class="modal-title">Tarik Ikan<small id="fishSub"></small></div><button type="button" class="modal-close" data-close>✕</button></div><div id="fishList"></div><div class="fish-foot"><span>Total: <b id="fishTotal">+0</b></span><button type="button" class="fish-ok" id="fishOk">Tambah</button></div></div></div>
 <div class="modal-overlay" id="pmModal"><div class="modal-box"><div class="modal-head"><div class="modal-title">Tambah / Kurang Poin<small id="pmSub"></small></div><button type="button" class="modal-close" data-close>✕</button></div><div class="pm-grid" id="pmGrid"></div></div></div>
 <div class="modal-overlay" id="rcModal"><div class="modal-box" style="max-width:340px"><div class="modal-head"><div class="modal-title">Warna Baris<small id="rcSub"></small></div><button type="button" class="modal-close" data-close>✕</button></div><div class="rc-body"><div class="rc-grid" id="rcGrid"></div><div class="rc-act"><label class="rc-custom">Warna lain <input type="color" id="rcCustom" value="#E53935"></label><button type="button" id="rcClear">Hapus warna</button></div></div></div></div>
@@ -803,7 +806,7 @@ mapIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mapI
 
 // ===== TIMER: countdown 5 detik, peringatan 5 menit / 1 menit / 10 detik =====
 const tDisp=$('timerDisp'),tTxt=$('timerTxt'),tSub=$('timerSub'),tPlay=$('tPlay'),tModal=$('tModal');
-const PRE_MS=5000,WARN_MS=300000,FIN_MS=10000;
+let PRE_MS=5000;const WARN_MS=300000,FIN_MS=10000;
 const IC={play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',stop:'<path d="M6 6h12v12H6z"/>'};
 const icon=k=>'<svg viewBox="0 0 24 24" fill="currentColor">'+IC[k]+'</svg>';
 let tDur=4200000,tState='idle',tRemain=tDur,tEnd=0,cdEnd=0,tWarned=false,lastCd=null,lastSec=null;
@@ -818,7 +821,7 @@ function timerUI(){
   if(tState==='cd'){tTxt.textContent=Math.max(1,Math.ceil((cdEnd-Date.now())/1000));tDisp.classList.add('cd');tSub.innerHTML='MULAI<br>DALAM';setPlay('stop','Batalkan countdown')}
   else if(tState==='run'){tTxt.textContent=fmtT(tRemain);if(tRemain<=FIN_MS)tDisp.classList.add('fin');else if(tRemain<=WARN_MS)tDisp.classList.add('warn');setPlay('pause','Jeda')}
   else if(tState==='end'){tTxt.textContent='0:00:00';tDisp.classList.add('end');tSub.innerHTML='WAKTU<br>HABIS';setPlay('play','Mulai lagi')}
-  else{tTxt.textContent=fmtT(tRemain);if(tState==='paused')tDisp.classList.add('paused');setPlay('play',tState==='paused'?'Lanjut':'Mulai (countdown 5 detik)')}
+  else{tTxt.textContent=fmtT(tRemain);if(tState==='paused')tDisp.classList.add('paused');setPlay('play',tState==='paused'?'Lanjut':(PRE_MS>0?'Mulai (countdown '+PRE_MS/1000+' detik)':'Mulai'))}
 }
 function timerTick(){
   const now=Date.now();
@@ -835,7 +838,7 @@ function timerTick(){
         else if(sec<=10){cdAlert(String(sec),'num',1300);beep(sec<=3?1500:1200,.18,.35)}}}
     if(tRemain<=0){tRemain=0;tState='end';timerEnded=true;markClan();cdAlert('WAKTU HABIS','end',6000);[[1200,0],[1200,.45],[1200,.9]].forEach(([f,a])=>beep(f,.3,.3,a));beep(900,.8,.3,1.35);setTimeout(function(){if(tState==='end'&&window.showPodium)showPodium()},2800)}
   }
-  timerUI();timerSave();
+  timerUI();timerSave();updLeft();
 }
 function timerReset(){if(window.closePodium)closePodium();tState='idle';tRemain=tDur;tWarned=false;lastCd=null;lastSec=null;timerEnded=false;cdHide();markClan();timerUI()}
 tPlay.addEventListener('click',()=>{
@@ -847,10 +850,11 @@ tPlay.addEventListener('click',()=>{
   timerTick();
 });
 $('tReset').addEventListener('click',timerReset);
-$('tSet').addEventListener('click',()=>{const s=Math.round(tDur/1000);$('tH').value=Math.floor(s/3600);$('tM').value=Math.floor(s%3600/60);$('tS').value=s%60;tModal.classList.add('open')});
+$('tSet').addEventListener('click',()=>{$('tCd').value=PRE_MS/1000;$('tAddM').value='';$('tAddS').value='';const s=Math.round(tDur/1000);$('tH').value=Math.floor(s/3600);$('tM').value=Math.floor(s%3600/60);$('tS').value=s%60;tModal.classList.add('open');updLeft()});
 $('tOk').addEventListener('click',()=>{
   const v=id=>Math.max(0,parseInt($(id).value,10)||0),total=(v('tH')*3600+v('tM')*60+v('tS'))*1000;
-  if(total>0){tDur=total;timerReset()}closeAll();
+  const cd=Math.min(60,Math.max(0,parseInt($('tCd').value,10)||0));PRE_MS=cd*1000;try{localStorage.setItem('galTimerCd',String(cd))}catch(e){}
+  if(total>0&&total!==tDur){tDur=total;timerReset()}else{timerUI();timerSave()}closeAll();
 });
 // ===== Simpan & pulihkan timer (tetap jalan saat halaman di-refresh) =====
 const TKEY='galTimer_v1';let _tSig='';
@@ -883,6 +887,18 @@ function timerRestore(){
   }catch(e){}
 }
 timerRestore();
+try{const c=parseInt(localStorage.getItem('galTimerCd'),10);if(c>=0&&c<=60)PRE_MS=c*1000}catch(e){}
+function updLeft(){const e=$('tLeft');if(!e||!tModal.classList.contains('open'))return;e.textContent='Sisa: '+(tState==='end'?'0:00:00':fmtT(tRemain))}
+function tAdd(sec){
+  const ms=sec*1000;if(!(ms>0))return;
+  if(tState==='end'){if(window.closePodium)closePodium();cdHide();tRemain=ms;tState='paused';timerEnded=false;markClan()}
+  else if(tState==='run'){tEnd+=ms;tRemain=tEnd-Date.now()}
+  else if(tState==='idle'){tDur+=ms;tRemain=tDur}
+  else tRemain+=ms; // paused / countdown
+  tWarned=tRemain<=WARN_MS;lastSec=null;timerTick();
+}
+tModal.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>tAdd(+b.dataset.add)));
+$('tAddBtn').addEventListener('click',()=>{const m=Math.max(0,parseInt($('tAddM').value,10)||0),sc=Math.max(0,parseInt($('tAddS').value,10)||0);tAdd(m*60+sc);$('tAddM').value='';$('tAddS').value=''});
 setInterval(timerTick,200);timerUI();
 
 // ===== Mode, tema, skala =====
