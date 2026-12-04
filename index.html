@@ -408,40 +408,60 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
   <div class="ov-lab">Latar belakang</div>
   <div class="ov-bgs" id="ovBgs"><button type="button" data-bg="chroma">Hijau (Chroma)</button><button type="button" data-bg="transparent">Transparan</button><button type="button" data-bg="dark">Gelap</button></div>
   <div class="ov-lab">Pilih overlay</div>
-  <button type="button" class="ov-go" data-t="timer">⏱️ Overlay Timer</button>
-
-  <p class="ov-note">Overlay terbuka di jendela baru dan otomatis ikut berubah saat timer/poin di aplikasi berubah. Buka di <b>browser yang sama</b>, lalu tangkap jendelanya di OBS (Window Capture + Chroma Key hijau).</p>
+  <div class="ov-item"><button type="button" class="ov-go" data-t="timer">⏱️ Overlay Timer</button><button type="button" class="ov-cp" data-t="timer">📋 Salin link</button></div>
+  <div class="ov-item"><button type="button" class="ov-go" data-t="notif">🔔 Overlay Notif</button><button type="button" class="ov-cp" data-t="notif">📋 Salin link</button></div>
+  <div class="ov-item"><button type="button" class="ov-go" data-t="notif" data-demo="1">🧪 Tes Notif</button></div>
+  <div class="ov-stat" id="ovStat">Menyiapkan koneksi…</div>
+  <p class="ov-note"><b>OBS / TikTok LIVE Studio:</b> klik <b>Salin link</b>, lalu tempel di sumber berbasis URL (OBS: Browser Source). Ukuran saran: Timer 760×320, Notif 700×220. Tab aplikasi ini harus tetap terbuka selama live. Tombol utama membuka jendela biasa di browser ini.</p>
 </div></div>
 <style>
-#ovPick{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px;font-family:Lexend,'Segoe UI',Arial,sans-serif}
+#ovPick{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px;font-family:Lexend,'Segoe UI',Arial,sans-serif;overflow-y:auto}
 #ovPick.open{display:flex!important}
-.ov-box{width:min(520px,94vw);background:#1b2126;color:#fff;border:2px solid var(--a1,#2FAE55);border-radius:18px;padding:18px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.ov-box{width:min(540px,94vw);margin:auto;background:#1b2126;color:#fff;border:2px solid var(--a1,#2FAE55);border-radius:18px;padding:18px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .ov-head{display:flex;align-items:center;justify-content:space-between;font-size:22px;margin-bottom:6px}
 .ov-x{border:0;background:transparent;color:#fff;font-size:22px;cursor:pointer;padding:4px 8px}
 .ov-lab{margin:14px 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.65)}
 .ov-bgs{display:flex;gap:8px;flex-wrap:wrap}
 .ov-bgs button{flex:1 1 0;padding:10px 8px;border-radius:10px;border:2px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:700 14px inherit;font-family:inherit;cursor:pointer}
 .ov-bgs button[aria-pressed=true]{border-color:var(--a1,#2FAE55);background:linear-gradient(180deg,var(--a1,#2FAE55),var(--a2,#12703A))}
-.ov-go{display:block;width:100%;padding:14px;margin-top:8px;border-radius:12px;border:0;font:800 17px inherit;font-family:inherit;color:#fff;cursor:pointer;background:linear-gradient(180deg,var(--a1,#2FAE55),var(--a2,#12703A))}
-.ov-go:hover{filter:brightness(1.12)}
-.ov-row{display:flex;gap:8px}.ov-row .ov-go{font-size:15px;padding:14px 6px}
-.ov-note{margin:14px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.7)}
+.ov-item{display:flex;gap:8px;margin-top:8px}
+.ov-item button{border:0;border-radius:12px;font-family:inherit;color:#fff;cursor:pointer}
+.ov-go{flex:1;padding:14px;text-align:left;font-weight:800;font-size:16px;background:linear-gradient(180deg,var(--a1,#2FAE55),var(--a2,#12703A))}
+.ov-cp{flex:none;padding:0 14px;font-weight:700;font-size:14px;background:#2c363d;border:2px solid rgba(255,255,255,.22)!important}
+.ov-go:hover,.ov-cp:hover{filter:brightness(1.15)}
+.ov-stat{margin-top:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.07);font-size:13px;font-weight:600}
+.ov-stat.ok{color:#7CFFB0}.ov-stat.bad{color:#FFB4A8}
+.ov-note{margin:12px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.7)}
 </style>
 <script>
 (function(){
-  var pk=document.getElementById('ovPick'),bgs=document.getElementById('ovBgs'),bg='chroma';
+  var pk=document.getElementById('ovPick'),bgs=document.getElementById('ovBgs'),stat=document.getElementById('ovStat'),bg='chroma';
   try{var v=localStorage.getItem('galOvBg');if(v==='chroma'||v==='transparent'||v==='dark')bg=v}catch(e){}
   function mark(){bgs.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.bg===bg))})}
   mark();
-  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#menuOverlay'))pk.classList.add('open')});
-  document.getElementById('ovClose').addEventListener('click',function(){pk.classList.remove('open')});
-  pk.addEventListener('click',function(e){if(e.target===pk)pk.classList.remove('open')});
-  bgs.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;bg=b.dataset.bg;try{localStorage.setItem('galOvBg',bg)}catch(x){}mark()});
-  pk.addEventListener('click',function(e){
-    var b=e.target.closest('.ov-go');if(!b)return;
-    var t=b.dataset.t,m=b.dataset.m||'',q='overlay.html?t='+t+(m?'&m='+m:'')+'&bg='+bg;
-    var size=t==='timer'?'width=760,height=320':(m==='duo'?'width=520,height=760':m==='clan'?'width=520,height=620':'width=520,height=720');
-    window.open(q,'galOv_'+t+m,size+',resizable=yes');
+  function url(b,relay,demo){
+    var u=new URL('overlay.html',location.href).href+'?t='+b.dataset.t+'&bg='+bg;
+    if(relay&&window.galRelay)u+='&r='+window.galRelay.id;
+    if(demo)u+='&demo=1';return u;
+  }
+  function size(b){return b.dataset.t==='timer'?'width=760,height=320':'width=700,height=220'}
+  function copy(txt,btn){
+    var old=btn.textContent,done=function(){btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent=old},1600)};
+    var fb=function(){var t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fb);else fb();
+  }
+  window.ovStatus=function(){
+    var r=window.galRelay;if(!r){stat.textContent='Koneksi OBS belum siap.';stat.className='ov-stat';return}
+    if(r.status==='siap'){stat.textContent='● Siap — '+r.count+' overlay tersambung';stat.className='ov-stat ok'}
+    else{stat.textContent='○ '+r.msg;stat.className='ov-stat bad'}
+  };
+  document.addEventListener('click',function(e){
+    var t=e.target;if(!t.closest)return;
+    if(t.closest('#menuOverlay')){pk.classList.add('open');window.ovStatus();return}
+    if(t===pk||t.closest('#ovClose')){pk.classList.remove('open');return}
+    var b=t.closest('#ovPick .ov-bgs button');if(b){bg=b.dataset.bg;try{localStorage.setItem('galOvBg',bg)}catch(x){}mark();return}
+    b=t.closest('#ovPick .ov-go');if(b){window.open(url(b,false,b.dataset.demo==='1'),'galOv_'+b.dataset.t+(b.dataset.demo?'_test':''),size(b)+',resizable=yes');return}
+    b=t.closest('#ovPick .ov-cp');if(b){copy(url(b,true,false),b)}
   });
 })();
 </script>
@@ -1543,5 +1563,50 @@ body.clan:not(.duo) #brDock #plusFab.solo-only{display:inline-flex;visibility:hi
 .mlink{padding:clamp(12px,1.9vh,22px) clamp(20px,1.8vw,34px);font-size:clamp(17px,min(1.6vw,2.7vh),30px);gap:clamp(12px,1.2vw,20px)}
 .mlink .mi{font-size:1.7em}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" async></script>
+<script>
+/* ===== RELAY OVERLAY: kirim data timer & poin ke overlay (OBS / TikTok LIVE Studio) lewat WebRTC ===== */
+(function(){
+  var KEYS=['galTimer_v1','klasemen_manual_v3','galColors'];
+  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function js(k){try{return JSON.parse(ls(k)||'null')}catch(e){return null}}
+  var ID=ls('galRelayId');
+  if(!ID){var a=new Uint8Array(12);(crypto.getRandomValues?crypto.getRandomValues(a):a.forEach(function(_,i){a[i]=Math.random()*256}));
+    ID='galtam-'+Array.prototype.map.call(a,function(v){return (v%36).toString(36)}).join('');try{localStorage.setItem('galRelayId',ID)}catch(e){}}
+  var R=window.galRelay={id:ID,status:'mulai',msg:'Menghubungkan ke server relay\u2026',count:0};
+  var peer=null,conns=[],lastSig='',started=false;
+  function ui(){if(window.ovStatus)window.ovStatus()}
+  function snap(){return{v:1,now:Date.now(),tm:js(KEYS[0]),d:js(KEYS[1]),col:js(KEYS[2])}}
+  function sendAll(){var s=snap();conns=conns.filter(function(c){return c.open});R.count=conns.length;conns.forEach(function(c){try{c.send(s)}catch(e){}})}
+  function retry(ms){try{peer&&peer.destroy()}catch(e){}peer=null;setTimeout(start,ms||5000)}
+  function start(){
+    if(!window.Peer){R.status='gagal';R.msg='Pustaka koneksi belum termuat (cek internet). Mencoba lagi\u2026';ui();setTimeout(start,4000);return}
+    try{
+      peer=new Peer(ID);
+      peer.on('open',function(){R.status='siap';R.msg='';ui()});
+      peer.on('connection',function(c){
+        c.on('open',function(){conns.push(c);R.count=conns.filter(function(x){return x.open}).length;ui();try{c.send(snap())}catch(e){}});
+        var rm=function(){conns=conns.filter(function(x){return x!==c&&x.open});R.count=conns.length;ui()};
+        c.on('close',rm);c.on('error',rm);
+      });
+      peer.on('disconnected',function(){R.status='gagal';R.msg='Terputus dari server relay, menyambung ulang\u2026';ui();setTimeout(function(){try{peer.reconnect()}catch(e){retry(3000)}},2000)});
+      peer.on('error',function(err){
+        R.status='gagal';
+        R.msg=err&&err.type==='unavailable-id'?'ID relay masih dipakai tab lain / sesi sebelumnya, mencoba lagi\u2026':'Gagal terhubung ke server relay, mencoba lagi\u2026';ui();
+        retry(err&&err.type==='unavailable-id'?6000:5000);
+      });
+    }catch(e){R.status='gagal';R.msg='Gagal memulai relay.';ui();retry(6000)}
+  }
+  function poll(){
+    var sig=KEYS.map(ls).join('|');
+    if(sig!==lastSig){lastSig=sig;sendAll()}
+  }
+  function boot(){ // mulai setelah gerbang token terbuka
+    if(document.getElementById('gate')){setTimeout(boot,600);return}
+    if(started)return;started=true;start();setInterval(poll,400);setInterval(sendAll,5000);
+  }
+  boot();
+})();
+</script>
 </body>
 </html>
