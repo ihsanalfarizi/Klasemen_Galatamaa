@@ -411,8 +411,10 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
   <div class="ov-item"><button type="button" class="ov-go" data-t="timer">⏱️ Overlay Timer</button><button type="button" class="ov-cp" data-t="timer">📋 Salin link</button></div>
   <div class="ov-item"><button type="button" class="ov-go" data-t="notif">🔔 Overlay Notif</button><button type="button" class="ov-cp" data-t="notif">📋 Salin link</button></div>
   <div class="ov-item"><button type="button" class="ov-go" data-t="notif" data-demo="1">🧪 Tes Notif</button></div>
+  <div class="ov-item"><button type="button" class="ov-go" data-t="hadiah">🏆 Overlay Hadiah</button><button type="button" class="ov-cp" data-t="hadiah">📋 Salin link</button></div>
+  <div class="ov-item"><button type="button" class="ov-go" id="hdEdit">⚙️ Atur Hadiah (judul, menit, map, J1–J5)</button></div>
   <div class="ov-stat" id="ovStat">Menyiapkan koneksi…</div>
-  <p class="ov-note"><b>OBS / TikTok LIVE Studio:</b> klik <b>Salin link</b>, lalu tempel di sumber berbasis URL (OBS: Browser Source). Ukuran saran: Timer 760×320, Notif 700×220. Tab aplikasi ini harus tetap terbuka selama live. Tombol utama membuka jendela biasa di browser ini.</p>
+  <p class="ov-note"><b>OBS / TikTok LIVE Studio:</b> klik <b>Salin link</b>, lalu tempel di sumber berbasis URL (OBS: Browser Source). Ukuran saran: Timer 760×320, Notif 700×220, Hadiah 1100×700. Tab aplikasi ini harus tetap terbuka selama live. Tombol utama membuka jendela biasa di browser ini.</p>
 </div></div>
 <style>
 #ovPick{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px;font-family:Lexend,'Segoe UI',Arial,sans-serif;overflow-y:auto}
@@ -444,7 +446,7 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
     if(relay&&window.galRelay)u+='&r='+window.galRelay.id;
     if(demo)u+='&demo=1';return u;
   }
-  function size(b){return b.dataset.t==='timer'?'width=760,height=320':'width=700,height=220'}
+  function size(b){var t=b.dataset.t;return t==='timer'?'width=760,height=320':t==='hadiah'?'width=1100,height=700':'width=700,height=220'}
   function copy(txt,btn){
     var old=btn.textContent,done=function(){btn.textContent='Tersalin ✓';setTimeout(function(){btn.textContent=old},1600)};
     var fb=function(){var t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()};
@@ -460,8 +462,106 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
     if(t.closest('#menuOverlay')){pk.classList.add('open');window.ovStatus();return}
     if(t===pk||t.closest('#ovClose')){pk.classList.remove('open');return}
     var b=t.closest('#ovPick .ov-bgs button');if(b){bg=b.dataset.bg;try{localStorage.setItem('galOvBg',bg)}catch(x){}mark();return}
-    b=t.closest('#ovPick .ov-go');if(b){window.open(url(b,false,b.dataset.demo==='1'),'galOv_'+b.dataset.t+(b.dataset.demo?'_test':''),size(b)+',resizable=yes');return}
+    b=t.closest('#ovPick .ov-go');if(b){if(b.id==='hdEdit'){window.hdOpen&&window.hdOpen();return}window.open(url(b,false,b.dataset.demo==='1'),'galOv_'+b.dataset.t+(b.dataset.demo?'_test':''),size(b)+',resizable=yes');return}
     b=t.closest('#ovPick .ov-cp');if(b){copy(url(b,true,false),b)}
+  });
+})();
+</script>
+<div id="hdPick"><div class="hdp-box">
+  <div class="hdp-head"><b>Atur Overlay Hadiah</b><button type="button" class="hdp-x" id="hdpClose" aria-label="Tutup">✕</button></div>
+  <label class="hdp-f">Judul<input type="text" id="hdpTitle" maxlength="80" placeholder="GALATAMA SISIPSUS X8 70 Menit" autocomplete="off"></label>
+  <div class="hdp-two">
+    <label class="hdp-f">Menit<input type="text" id="hdpMin" maxlength="20" placeholder="70" autocomplete="off"></label>
+    <label class="hdp-f">Map<input type="text" id="hdpMap" maxlength="30" placeholder="SISIPUS" autocomplete="off"></label>
+  </div>
+  <label class="hdp-f">Teks bawah<input type="text" id="hdpFoot" maxlength="80" placeholder="NO SCRIPT - NO CUACA AURORA" autocomplete="off"></label>
+  <label class="hdp-f hdp-color">Warna tema<input type="color" id="hdpColor" value="#2f6bff"></label>
+  <div class="hdp-lab">Hadiah juara <small>— kosong = juara itu tidak tampil. Foto boleh dikosongkan.</small></div>
+  <div id="hdpRows"></div>
+  <div class="hdp-foot"><button type="button" id="hdpClear">Kosongkan semua</button><button type="button" id="hdpDone">Selesai</button></div>
+  <p class="hdp-note">Tersimpan otomatis. Overlay ikut berubah langsung. Kolom Menit cukup angka (70 jadi "70 MENIT").</p>
+</div></div>
+<style>
+#hdPick{position:fixed;inset:0;z-index:520;display:none;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.65);padding:16px;overflow-y:auto;font-family:Lexend,'Segoe UI',Arial,sans-serif}
+#hdPick.open{display:flex}
+.hdp-box{width:min(600px,96vw);margin:auto;background:#1b2126;color:#fff;border:2px solid var(--a1,#2FAE55);border-radius:18px;padding:16px 18px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.hdp-head{display:flex;align-items:center;justify-content:space-between;font-size:20px;margin-bottom:10px}
+.hdp-x{border:0;background:transparent;color:#fff;font-size:22px;cursor:pointer;padding:4px 8px}
+.hdp-f{display:block;margin-top:10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.hdp-f input[type=text],.hdp-row input[type=text]{display:block;width:100%;margin-top:5px;padding:10px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.25);background:#12171b;color:#fff;font:600 16px Lexend,'Segoe UI',Arial,sans-serif;text-transform:none;letter-spacing:0}
+.hdp-f input:focus,.hdp-row input:focus{outline:none;border-color:var(--a1,#2FAE55)}
+.hdp-two{display:flex;gap:10px}.hdp-two .hdp-f{flex:1}
+.hdp-color{display:flex;align-items:center;justify-content:space-between}
+.hdp-color input{width:64px;height:36px;padding:0;border:2px solid rgba(255,255,255,.25);border-radius:8px;background:none;cursor:pointer}
+.hdp-lab{margin:16px 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.hdp-lab small{text-transform:none;letter-spacing:0;font-weight:500;color:rgba(255,255,255,.5)}
+.hdp-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.hdp-row .hdp-j{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(180deg,var(--a1,#2FAE55),var(--a2,#12703A))}
+.hdp-row input[type=text]{margin-top:0;flex:1;min-width:0}
+.hdp-ph{flex:none;position:relative;width:48px;height:48px;border-radius:50%;border:2px dashed rgba(255,255,255,.4);overflow:hidden;display:grid;place-items:center;cursor:pointer;font-size:20px}
+.hdp-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.hdp-ph.has img{display:block}.hdp-ph.has>span{display:none}
+.hdp-ph input{display:none}
+.hdp-del{flex:none;width:32px;height:32px;border-radius:8px;border:2px solid rgba(255,255,255,.22);background:#2c363d;color:#fff;cursor:pointer;font-size:13px}
+.hdp-foot{display:flex;gap:10px;justify-content:space-between;margin-top:16px}
+.hdp-foot button{border:0;border-radius:12px;padding:12px 18px;font:800 15px Lexend,'Segoe UI',Arial,sans-serif;color:#fff;cursor:pointer}
+#hdpClear{background:#8a2c2c}
+#hdpDone{flex:1;background:linear-gradient(180deg,var(--a1,#2FAE55),var(--a2,#12703A))}
+.hdp-note{margin:12px 0 0;font-size:12px;line-height:1.5;color:rgba(255,255,255,.6)}
+</style>
+<script>
+(function(){
+  var KEY='galHadiah',pk=document.getElementById('hdPick'),box=document.getElementById('hdpRows');
+  var H={title:'',min:'',map:'',foot:'',color:'#2F6BFF',j:[{t:'',img:''},{t:'',img:''},{t:'',img:''},{t:'',img:''},{t:'',img:''}]};
+  try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){
+    ['title','min','map','foot'].forEach(function(k){if(typeof o[k]==='string')H[k]=o[k]});
+    if(/^#[0-9a-f]{6}$/i.test(o.color||''))H.color=o.color;
+    if(Array.isArray(o.j))for(var i=0;i<5;i++){var x=o.j[i]||{};H.j[i]={t:typeof x.t==='string'?x.t:'',img:typeof x.img==='string'?x.img:''}}
+  }}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(H))}catch(e){}}
+  var F={hdpTitle:'title',hdpMin:'min',hdpMap:'map',hdpFoot:'foot'};
+  for(var i=0;i<5;i++){
+    var d=document.createElement('div');d.className='hdp-row';
+    d.innerHTML='<span class="hdp-j">J'+(i+1)+'</span><input type="text" data-i="'+i+'" maxlength="60" autocomplete="off" placeholder="Hadiah juara '+(i+1)+'"><label class="hdp-ph" title="Foto (opsional)"><img alt=""><span>📷</span><input type="file" accept="image/*" data-p="'+i+'"></label><button type="button" class="hdp-del" data-x="'+i+'" title="Hapus foto">✕</button>';
+    box.appendChild(d);
+  }
+  function paint(){
+    for(var id in F)document.getElementById(id).value=H[F[id]];
+    document.getElementById('hdpColor').value=H.color.toLowerCase();
+    box.querySelectorAll('.hdp-row').forEach(function(r,i){
+      r.querySelector('input[type=text]').value=H.j[i].t;
+      var ph=r.querySelector('.hdp-ph'),im=ph.querySelector('img');
+      if(H.j[i].img){im.src=H.j[i].img;ph.classList.add('has')}else{im.removeAttribute('src');ph.classList.remove('has')}
+    });
+  }
+  function shrink(file,cb){
+    var r=new FileReader();
+    r.onload=function(){var im=new Image();im.onload=function(){
+      var s=160,c=document.createElement('canvas');c.width=c.height=s;
+      var m=Math.min(im.width,im.height);
+      c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);
+      cb(c.toDataURL('image/jpeg',.85));
+    };im.src=r.result};
+    r.readAsDataURL(file);
+  }
+  Object.keys(F).forEach(function(id){document.getElementById(id).addEventListener('input',function(e){H[F[id]]=e.target.value;save()})});
+  document.getElementById('hdpColor').addEventListener('input',function(e){H.color=e.target.value;save()});
+  box.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.i!==undefined){H.j[+t.dataset.i].t=t.value;save()}});
+  box.addEventListener('change',function(e){
+    var t=e.target;if(!(t.dataset&&t.dataset.p!==undefined)||!t.files||!t.files[0])return;
+    var i=+t.dataset.p;shrink(t.files[0],function(u){H.j[i].img=u;save();paint()});t.value='';
+  });
+  box.addEventListener('click',function(e){var b=e.target.closest('.hdp-del');if(b){H.j[+b.dataset.x].img='';save();paint()}});
+  function close(){pk.classList.remove('open')}
+  window.hdOpen=function(){paint();pk.classList.add('open')};
+  document.getElementById('hdpClose').addEventListener('click',close);
+  document.getElementById('hdpDone').addEventListener('click',close);
+  pk.addEventListener('click',function(e){if(e.target===pk)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pk.classList.contains('open'))close()});
+  document.getElementById('hdpClear').addEventListener('click',function(){
+    if(!confirm('Kosongkan semua pengaturan hadiah?'))return;
+    H={title:'',min:'',map:'',foot:'',color:'#2F6BFF',j:[{t:'',img:''},{t:'',img:''},{t:'',img:''},{t:'',img:''},{t:'',img:''}]};
+    save();paint();
   });
 })();
 </script>
@@ -1567,7 +1667,7 @@ body.clan:not(.duo) #brDock #plusFab.solo-only{display:inline-flex;visibility:hi
 <script>
 /* ===== RELAY OVERLAY: kirim data timer & poin ke overlay (OBS / TikTok LIVE Studio) lewat WebRTC ===== */
 (function(){
-  var KEYS=['galTimer_v1','klasemen_manual_v3','galColors'];
+  var KEYS=['galTimer_v1','klasemen_manual_v3','galColors','galHadiah'];
   function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function js(k){try{return JSON.parse(ls(k)||'null')}catch(e){return null}}
   var ID=ls('galRelayId');
@@ -1576,7 +1676,7 @@ body.clan:not(.duo) #brDock #plusFab.solo-only{display:inline-flex;visibility:hi
   var R=window.galRelay={id:ID,status:'mulai',msg:'Menghubungkan ke server relay\u2026',count:0};
   var peer=null,conns=[],lastSig='',started=false;
   function ui(){if(window.ovStatus)window.ovStatus()}
-  function snap(){return{v:1,now:Date.now(),tm:js(KEYS[0]),d:js(KEYS[1]),col:js(KEYS[2])}}
+  function snap(){return{v:1,now:Date.now(),tm:js(KEYS[0]),d:js(KEYS[1]),col:js(KEYS[2]),h:js(KEYS[3])}}
   function sendAll(){var s=snap();conns=conns.filter(function(c){return c.open});R.count=conns.length;conns.forEach(function(c){try{c.send(s)}catch(e){}})}
   function retry(ms){try{peer&&peer.destroy()}catch(e){}peer=null;setTimeout(start,ms||5000)}
   function start(){
