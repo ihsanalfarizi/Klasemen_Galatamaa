@@ -144,6 +144,7 @@ html[data-theme=dark] .pm-minus{background:#3B1E1E;color:#FF8A80}
 /* Timer */
 .timer-wrap{display:inline-flex;gap:3px}
 .timer-disp{display:flex;align-items:center;justify-content:center;gap:.25em;width:5.2em;height:100%;overflow:hidden;border:2px solid var(--head-bg);border-radius:8px;background:var(--cell-bg);font-weight:800;font-size:calc(var(--fs)*3.1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer-disp .u{font-size:.42em;font-weight:800;margin-left:.3em;letter-spacing:.02em}
 .timer-sub{display:none;font-size:.28em;font-weight:800;text-align:right;line-height:1.1}
 .timer-disp.cd{background:#FFF3C4;border-color:#EF6C00;color:#B34700}.timer-disp.cd .timer-sub,.timer-disp.end .timer-sub{display:block}
 .timer-disp.warn{border-color:#E53935;color:#E53935;animation:tb 1s steps(1) infinite}
@@ -801,7 +802,7 @@ function autoGrow(input,minEm,padEm){
 autoGrow($('addUsn'));
 const mapIn=$('addMap');
 ['Sisyphus Isle','Planet Observatory','Megalodon','Creater','Glacial'].forEach(n=>{const o=mk('option');o.value=n.toUpperCase();$('mapList').appendChild(o)});
-autoGrow(mapIn,6.5,1.2);let mapPrev='';
+autoGrow(mapIn,9,3);let mapPrev='';
 mapIn.addEventListener('focus',()=>{mapPrev=mapIn.value;if(mapIn.value){mapIn.value='';mapIn.fitSize()}});
 mapIn.addEventListener('blur',()=>{if(!mapIn.value.trim()&&mapPrev)mapIn.value=mapPrev;mapPrev='';mapIn.fitSize()});
 mapIn.addEventListener('input',()=>{mapPrev=''});
@@ -815,6 +816,7 @@ const IC={play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4
 const icon=k=>'<svg viewBox="0 0 24 24" fill="currentColor">'+IC[k]+'</svg>';
 let tDur=4200000,tState='idle',tRemain=tDur,tEnd=0,cdEnd=0,tWarned=false,lastCd=null,lastSec=null;
 function fmtT(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function idleHTML(ms){const s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),d=s%60;return d?m+':'+String(d).padStart(2,'0')+'<span class="u">mnt</span>':m+'<span class="u">menit</span>'}
 const cdEl=$('cdAlert');let cdTimer=null;
 function cdAlert(text,cls,ms){cdEl.textContent=text;cdEl.className='cd-alert show '+cls;clearTimeout(cdTimer);cdTimer=setTimeout(cdHide,ms)}
 function cdHide(){clearTimeout(cdTimer);cdEl.classList.remove('show')}
@@ -825,7 +827,7 @@ function timerUI(){
   if(tState==='cd'){tTxt.textContent=Math.max(1,Math.ceil((cdEnd-Date.now())/1000));tDisp.classList.add('cd');tSub.innerHTML='MULAI<br>DALAM';setPlay('stop','Batalkan countdown')}
   else if(tState==='run'){tTxt.textContent=fmtT(tRemain);if(tRemain<=FIN_MS)tDisp.classList.add('fin');else if(tRemain<=WARN_MS)tDisp.classList.add('warn');setPlay('pause','Jeda')}
   else if(tState==='end'){tTxt.textContent='0:00:00';tDisp.classList.add('end');tSub.innerHTML='WAKTU<br>HABIS';setPlay('play','Mulai lagi')}
-  else{tTxt.textContent=fmtT(tRemain);if(tState==='paused')tDisp.classList.add('paused');setPlay('play',tState==='paused'?'Lanjut':(PRE_MS>0?'Mulai (countdown '+PRE_MS/1000+' detik)':'Mulai'))}
+  else{if(tState==='paused')tTxt.textContent=fmtT(tRemain);else tTxt.innerHTML=idleHTML(tRemain);if(tState==='paused')tDisp.classList.add('paused');setPlay('play',tState==='paused'?'Lanjut':(PRE_MS>0?'Mulai (countdown '+PRE_MS/1000+' detik)':'Mulai'))}
 }
 function timerTick(){
   const now=Date.now();
