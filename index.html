@@ -308,6 +308,26 @@ input.points{border-color:rgba(10,40,55,.7);border-radius:9px;box-shadow:inset 0
 body #brDock>.copyright{display:block;width:0;min-width:100%;padding:0;margin:0;white-space:nowrap;text-align:right;font-size:.62em;line-height:1.2}
 /* Notif poin: tetap di kiri atas layar, skalanya mengikuti zoom tabel (--nz) */
 #ptStack{top:8px;left:8px;transform:scale(var(--nz,1));transform-origin:top left;align-items:flex-start;gap:10px;width:max-content}
+/* DRAMA: seri & selisih 1 poin di perebutan juara 1-3 (Solo) */
+@keyframes drClose{0%,100%{box-shadow:0 0 0 0 rgba(255,23,68,0)}50%{box-shadow:0 0 .8em .2em rgba(210,0,30,1)}}
+@keyframes drTie{0%,100%{box-shadow:0 0 0 0 rgba(255,196,0,0)}50%{box-shadow:0 0 1em .3em rgba(232,120,0,1)}}
+@keyframes drHit{0%{transform:scale(1.3) rotate(-3deg)}30%{transform:scale(.96) rotate(2deg)}55%{transform:scale(1.05) rotate(-1.2deg)}100%{transform:scale(1)}}
+tr.dr-close td.poin-cell,tr.dr-tie td.poin-cell{position:relative}
+tr.dr-close td.poin-cell::after,tr.dr-tie td.poin-cell::after{position:absolute;left:3px;top:2px;z-index:2;font-size:.6em;font-weight:900;line-height:1.25;padding:0 .4em;border-radius:5px;letter-spacing:.03em;pointer-events:none}
+tr.dr-close td.poin-cell::after{content:'TIPIS';background:#7A0010;color:#FFD6D6;box-shadow:0 0 6px #FF1744}
+tr.dr-close input.points{border-color:#B0001A;animation:drClose .6s ease-in-out infinite}
+tr.dr-tie td.poin-cell::after{content:'SERI';background:#2A0A12;color:#FFB300;box-shadow:0 0 6px #E8A317}
+tr.dr-tie input.points{border-color:#C25E00;animation:drTie .9s ease-in-out infinite}
+.pt-toast.drama{animation:drHit .6s ease-out;min-width:0;gap:12px;padding:8px 18px;border-width:2px;border-radius:12px;color:#F3E6E6}
+.pt-toast.drama .pt-delta{font-size:30px}
+.pt-toast.drama .pt-who{font-size:22px;letter-spacing:.14em;font-weight:900;text-shadow:0 0 12px currentColor}
+.pt-toast.drama .pt-after{font-size:14px;font-weight:700;color:#E3D3D3}
+.pt-toast.drama .pt-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+.pt-toast.drama.dr-tie{background:linear-gradient(135deg,#2A0A12 0,#0B0306 100%);border-color:#E8A317;box-shadow:0 0 22px rgba(232,163,23,.55),0 0 60px rgba(120,0,20,.55),0 12px 30px rgba(0,0,0,.7)}
+.pt-toast.drama.dr-tie .pt-who{color:#FFB300}.pt-toast.drama.dr-tie .pt-label{color:#FF6B3D}
+.pt-toast.drama.dr-close{background:linear-gradient(135deg,#3A0508 0,#0A0203 100%);border-color:#FF1744;box-shadow:0 0 24px rgba(255,23,68,.7),0 0 70px rgba(150,0,20,.6),0 12px 30px rgba(0,0,0,.7)}
+.pt-toast.drama.dr-close .pt-who{color:#FF3B3B}.pt-toast.drama.dr-close .pt-label{color:#FF8A8A}
+@media (prefers-reduced-motion:reduce){tr.dr-close input.points,tr.dr-tie input.points,.pt-toast.drama{animation:none}}
 </style>
 </head>
 <body>
@@ -688,10 +708,49 @@ function toast(t,d,after,label){ // notif bisa muncul bersamaan: ditumpuk atas-b
   requestAnimationFrame(()=>el.classList.add('show'));
   setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),280)},2500);
 }
+var BI={tie:{},close:{}};
+const DRAMA_RANK=3; // perebutan sampai juara ke-3
+function battleInfo(){ // Solo: poin SERI & selisih 1 poin pada perebutan juara 1..DRAMA_RANK
+  const info={tie:{},close:{}};if(M!=='solo')return info;
+  const L=solo.filter(t=>t.id!==20&&t.points>0),pts=[...new Set(L.map(t=>t.points))].sort((a,b)=>b-a);
+  pts.forEach((p,i)=>{
+    const rank=1+L.filter(t=>t.points>p).length;if(rank>DRAMA_RANK)return;
+    const grp=L.filter(t=>t.points===p);
+    if(grp.length>1)info.tie[p]={rank,teams:grp};
+    if(pts[i+1]===p-1)info.close[p]={rank,hi:grp,lo:L.filter(t=>t.points===p-1)};
+  });
+  return info;
+}
+const idsOf=a=>a.map(t=>t.id).sort((x,y)=>x-y).join(',');
+const nameList=a=>{const n=a.map(who);return n.length>2?n.slice(0,2).join(' & ')+' +'+(n.length-2):n.join(' & ')};
+function dramaCheck(before,after){ // umumkan hanya kejadian BARU, tie lebih utama dari selisih 1 poin
+  let ev=null;
+  const pick=(e)=>{if(!ev||e.rank<ev.rank||(e.rank===ev.rank&&e.kind==='tie'&&ev.kind!=='tie'))ev=e};
+  Object.keys(after.tie).forEach(p=>{const a=after.tie[p],b=before.tie[p];if(!b||idsOf(b.teams)!==idsOf(a.teams))pick({kind:'tie',rank:a.rank,p,a})});
+  if(!ev)Object.keys(after.close).forEach(p=>{const a=after.close[p],b=before.close[p];if(!b||idsOf(b.hi)!==idsOf(a.hi)||idsOf(b.lo)!==idsOf(a.lo))pick({kind:'close',rank:a.rank,p,a})});
+  if(!ev)return;
+  if(ev.kind==='tie')dramaToast('tie','\u2694\uFE0F','SERI!',nameList(ev.a.teams)+' sama-sama '+ev.p+' poin','Rebutan juara '+ev.a.rank);
+  else dramaToast('close','\uD83D\uDD25','TIPIS!',nameList(ev.a.hi)+' ('+ev.p+') vs '+nameList(ev.a.lo)+' ('+(ev.p-1)+')','Selisih 1 poin \u2022 rebutan juara '+ev.a.rank);
+}
+function dramaToast(kind,icon,title,line,label){
+  setTimeout(()=>{ // jeda singkat setelah notif poin biar terasa dramatis
+    const stack=$('ptStack');
+    const el=mk('div','pt-toast drama dr-'+kind,'<span class="pt-delta"></span><div><div class="pt-who"></div><div class="pt-after"></div><div class="pt-label"></div></div>');
+    el.querySelector('.pt-delta').textContent=icon;el.querySelector('.pt-who').textContent=title;
+    const af=el.querySelector('.pt-after');af.textContent=line;
+    el.querySelector('.pt-label').textContent=label;
+    stack.appendChild(el);while(stack.children.length>4)stack.firstChild.remove();
+    requestAnimationFrame(()=>el.classList.add('show'));
+    if(kind==='tie'){beep(440,.12,.3);beep(660,.12,.3,.14);beep(880,.35,.35,.28)}
+    else{beep(80,.16,.5);beep(80,.2,.5,.22);beep(160,.18,.3,.6);beep(1200,.25,.25,.9)} // detak jantung + peringatan
+    setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),280)},4500);
+  },650);
+}
 function applyDelta(t,d,label){
-  const np=Math.max(0,t.points+d),a=np-t.points;t.points=np;
+  const np=Math.max(0,t.points+d),a=np-t.points,bi=a&&M==='solo'?battleInfo():null;t.points=np;
   if(a){const f={dir:a>0?'up':'down',time:Date.now()};t.flash=f;if(t.clan)getC(t.clan).flash=f;
-    t.history.push({delta:a,after:np,time:Date.now(),label});toast(t,a,np,label);tone(a)}
+    t.history.push({delta:a,after:np,time:Date.now(),label});toast(t,a,np,label);tone(a);
+    if(bi)dramaCheck(bi,battleInfo())}
   return a;
 }
 function syncBin(t){ // bonus BIN (hanya Solo)
@@ -875,6 +934,7 @@ function buildRow(t,rank,o){
   else if(t.points>0){
     if(tie[t.points]!==undefined&&rank<=10)tr.classList.add('tie-'+tie[t.points]);
     else if(rank<=3)tr.classList.add('rank-'+rank);
+    if(t.id!==20){if(BI.tie[t.points])tr.classList.add('dr-tie');if(BI.close[t.points]||BI.close[t.points+1])tr.classList.add('dr-close')}
   }
 
   const tdRank=mk('td','rank');
@@ -939,7 +999,7 @@ function render(){
   const top=$('tableBodyTop'),bot=$('tableBodyBottom');top.innerHTML='';bot.innerHTML='';$('tableBodyFirst').innerHTML='';
   if(M==='solo'){
     const s=[...solo].sort((a,b)=>b.points-a.points||a.id-b.id);
-    ranks(s,t=>t.points,t=>t.binGiven);
+    ranks(s,t=>t.points,t=>t.binGiven);BI=battleInfo();
     s.forEach((t,i)=>(i<10?top:bot).appendChild(buildRow(t,i+1,{alt:i%2===1})));
   }else{
     const cl=CL(),split=M==='duo'?4:3; // Duo: 4 tim kiri (+riwayat) + 5 tim kanan
