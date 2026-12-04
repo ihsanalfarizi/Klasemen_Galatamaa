@@ -17,33 +17,41 @@ body.bg-chroma{--bgc:#00B140}
 #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.6vmin}
 .msg{max-width:30em;text-align:center;font-size:18px;line-height:1.5;background:var(--card);padding:22px 26px;border-radius:16px;border:2px solid var(--a1)}
 
-/* ===== TIMER ===== */
-.tcard{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;
-  border-radius:2.2vmin;border:.5vmin solid var(--a1);background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 40%),var(--card);
-  box-shadow:0 1.2vmin 4vmin rgba(0,0,0,.45),inset 0 0 6vmin color-mix(in srgb,var(--a) 28%,transparent)}
-.tsub{font-weight:800;letter-spacing:.28em;text-transform:uppercase;font-size:min(3.6vw,9vh);color:rgba(255,255,255,.72);text-indent:.28em}
-.tdig{font-weight:900;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;font-size:min(18vw,52vh);text-shadow:0 0 .35em color-mix(in srgb,var(--a1) 65%,transparent)}
-.tdig .u{font-size:.4em;margin-left:.22em;letter-spacing:.02em}
-.tcard.warn{border-color:#FF5252;animation:blink 1s steps(1) infinite}.tcard.warn .tdig{color:#FF6B6B;text-shadow:0 0 .35em rgba(255,60,60,.6)}
-.tcard.fin{border-color:#FF1744;background:linear-gradient(180deg,#B71C1C,#7F0000)}.tcard.fin .tdig{color:#fff}
-.tcard.cd{border-color:#FFB300}.tcard.cd .tdig{color:#FFD54F;text-shadow:0 0 .35em rgba(255,179,0,.6)}
-.tcard.paused .tdig{color:#B8BEC2;text-shadow:none}
-.tcard.end{border-color:#FF1744;background:linear-gradient(180deg,#E53935,#8E0000);animation:blink .7s steps(1) infinite}.tcard.end .tdig{font-size:min(12vw,40vh)}
-@keyframes blink{50%{opacity:.72}}
+/* ===== TIMER (sama seperti kotak timer di aplikasi) ===== */
+.tcard{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:.25em;overflow:hidden;
+  font-size:min(17vw,48vh);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff;
+  border:max(3px,.9vmin) solid var(--a1);border-radius:min(5vmin,.2em);
+  background:linear-gradient(180deg,#1E272C,#2A363D);
+  box-shadow:inset 0 .06em .16em rgba(0,0,0,.35),0 .06em .2em rgba(0,0,0,.4)}
+.tdig{line-height:1;text-shadow:0 0 .22em rgba(120,255,170,.45)}
+.tdig .u{font-size:.62em;font-weight:800;margin-left:.3em;letter-spacing:.02em}
+.tsub{display:none;font-size:.28em;font-weight:800;text-align:right;line-height:1.1;text-shadow:none}
+.tcard.cd .tsub,.tcard.end .tsub{display:block}
+.tcard.cd{background:#FFF3C4;border-color:#EF6C00;color:#B34700}.tcard.cd .tdig{text-shadow:none}
+.tcard.warn{border-color:#E53935;color:#FF5252;animation:tb 1s steps(1) infinite}
+.tcard.end{background:#E53935;border-color:#B71C1C;color:#fff;animation:tb .7s steps(1) infinite}
+.tcard.fin{background:#C62828;border-color:#7F0000;color:#fff}
+.tcard.paused{color:#9AA3A8}.tcard.paused .tdig{text-shadow:none}
+@keyframes tb{50%{background:#FFCDD2;color:#B71C1C}}
 
-/* ===== NOTIF ===== */
-.ncard{width:100%;display:flex;align-items:center;gap:.6em;padding:.45em .8em .45em .55em;border-radius:.45em;font-size:min(4.4vw,17vh);
-  background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 45%),var(--card);border:.07em solid var(--nc);border-left-width:.22em;box-shadow:0 .25em 1em rgba(0,0,0,.5);
+/* ===== NOTIF (sama seperti notifikasi poin di aplikasi) ===== */
+/* 1em = ukuran "Peserta #1" di aplikasi (26px) pada jendela 700x220, lalu ikut membesar/mengecil */
+.ncard{display:flex;align-items:center;gap:1.08em;min-width:13em;max-width:100%;padding:.62em 1.15em;
+  font-size:min(3.7vw,11.8vh);color:#fff;
+  background:linear-gradient(135deg,#17361F,#0B1A10);border:.115em solid #1FA35C;border-radius:.77em;
+  box-shadow:0 .6em 1.7em rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);
   animation:nin .45s cubic-bezier(.2,1.2,.3,1) both}
-.ncard.pos{--nc:#2ED573}.ncard.neg{--nc:#FF6B6B}.ncard.out{animation:nout .4s ease-in both}
-.ncard .nd{flex:none;font-weight:900;font-size:1.5em;line-height:1;min-width:2.1em;text-align:center;color:var(--nc);text-shadow:0 0 .4em color-mix(in srgb,var(--nc) 55%,transparent)}
-.ncard .nb{flex:1;min-width:0;line-height:1.15}
-.ncard .nb b{display:block;font-weight:800;font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ncard .nb span{display:block;font-weight:600;font-size:.5em;color:rgba(255,255,255,.75)}
-.ncard .nb em{font-style:normal;font-weight:900;color:#FFD54F;font-size:1.25em}
-.ncard .nl{flex:none;font-weight:800;font-size:.42em;padding:.35em .8em;border-radius:999px;background:linear-gradient(180deg,var(--a1),var(--a2));text-transform:uppercase;letter-spacing:.06em}
-@keyframes nin{0%{opacity:0;transform:translateY(40%) scale(.92)}100%{opacity:1;transform:none}}
-@keyframes nout{to{opacity:0;transform:translateY(-30%) scale(.96)}}
+.ncard.neg{border-color:#E5484D}
+.ncard.out{animation:nout .4s ease-in both}
+.ncard .nd{flex:none;font-weight:800;font-size:1.7em;line-height:1;color:#2ED573}
+.ncard.neg .nd{color:#FF6B6B}
+.ncard .nb{flex:1;min-width:0;line-height:1.2}
+.ncard .nw{font-weight:800;font-size:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncard .na{font-weight:500;font-size:.85em;color:#C9D3D0}
+.ncard .na b{font-weight:800;font-size:1.5em;color:#FFC400}
+.ncard .nl{font-weight:500;font-size:.7em;color:#FFA726}
+@keyframes nin{0%{opacity:0;transform:scale(.85)}100%{opacity:1;transform:none}}
+@keyframes nout{to{opacity:0;transform:scale(.9)}}
 @media (prefers-reduced-motion:reduce){.tcard.warn,.tcard.end{animation:none}}
 </style>
 </head>
@@ -102,12 +110,12 @@ body.bg-chroma{--bgc:#00B140}
 
   function renderTimer(){
     var t=timerState(now()),cls='',sub='',dig='';
-    if(t.st==='cd'){cls='cd';sub='Mulai dalam';dig=String(t.cd)}
-    else if(t.st==='run'){sub='Sisa waktu';dig=fmtT(t.ms);if(t.ms<=10000)cls='fin';else if(t.ms<=300000)cls='warn'}
-    else if(t.st==='paused'){cls='paused';sub='Dijeda';dig=fmtT(t.ms)}
-    else if(t.st==='end'){cls='end';sub='';dig='WAKTU HABIS'}
-    else{sub='Durasi';dig=idleHTML(t.ms)}
-    var h='<div class="tcard '+cls+'"><div class="tsub">'+sub+'</div><div class="tdig">'+dig+'</div></div>';
+    if(t.st==='cd'){cls='cd';sub='MULAI<br>DALAM';dig=String(t.cd)}
+    else if(t.st==='run'){dig=fmtT(t.ms);if(t.ms<=10000)cls='fin';else if(t.ms<=300000)cls='warn'}
+    else if(t.st==='paused'){cls='paused';dig=fmtT(t.ms)}
+    else if(t.st==='end'){cls='end';sub='WAKTU<br>HABIS';dig='0:00:00'}
+    else dig=idleHTML(t.ms);
+    var h='<div class="tcard '+cls+'"><span class="tsub">'+sub+'</span><span class="tdig">'+dig+'</span></div>';
     if(h!==renderTimer.last){app.innerHTML=h;renderTimer.last=h}
   }
 
@@ -118,7 +126,7 @@ body.bg-chroma{--bgc:#00B140}
     if(nCur||!nq.length)return;nCur=true;var n=nq.shift(),pos=n.delta>0;
     // makin banyak antrean, makin singkat tampilnya supaya tidak tertinggal
     var hold=nq.length>=3?1500:nq.length>=1?2800:4600;
-    app.innerHTML='<div class="ncard '+(pos?'pos':'neg')+'"><div class="nd">'+(pos?'+':'\u2212')+Math.abs(n.delta)+'</div><div class="nb"><b>'+esc(n.who)+'</b><span>poin jadi <em>'+esc(n.after)+'</em></span></div>'+(n.label?'<div class="nl">'+esc(n.label)+'</div>':'')+'</div>';
+    app.innerHTML='<div class="ncard'+(pos?'':' neg')+'"><span class="nd">'+(pos?'+':'\u2212')+Math.abs(n.delta)+'</span><div class="nb"><div class="nw">'+esc(n.who)+'</div><div class="na">Poin jadi <b>'+esc(n.after)+'</b></div>'+(n.label?'<div class="nl">'+esc(n.label)+'</div>':'')+'</div></div>';
     setTimeout(function(){var c=app.firstChild;if(c)c.classList.add('out');setTimeout(function(){app.innerHTML='';nCur=false;pump()},420)},hold);
   }
   function scanNotifs(){
@@ -146,7 +154,7 @@ body.bg-chroma{--bgc:#00B140}
     nBase=base;nEmpty=false;
   }
   function demo(){
-    var L=[['Rafi_ID',50,'Ikan Legend'],['Elang \u00B7 Pemain2',20,'Bonus Bin'],['Dimas_ID',-10,'Koreksi'],['Naga \u00B7 Pemain5',120,'']],i=0,tot=0;
+    var L=[['Peserta #1',1,'Manual'],['Elang \u00B7 Pemain2',3,'Megalodon'],['Dimas_ID',-2,'Manual'],['Naga \u00B7 Pemain5',6,'Shiny + Pelagon + Forgotten']],i=0,tot=0;
     function one(){var x=L[i++%L.length];tot+=x[1];enqueue({delta:x[1],after:Math.max(0,tot),label:x[2],who:x[0]})}
     one();setInterval(one,5200);
   }
