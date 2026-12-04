@@ -405,8 +405,6 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
 
 <div id="ovPick" style="display:none"><div class="ov-box">
   <div class="ov-head"><b>Overlay Streaming</b><button type="button" class="ov-x" id="ovClose" aria-label="Tutup">✕</button></div>
-  <div class="ov-lab">Latar belakang</div>
-  <div class="ov-bgs" id="ovBgs"><button type="button" data-bg="chroma">Hijau (Chroma)</button><button type="button" data-bg="transparent">Transparan</button><button type="button" data-bg="dark">Gelap</button></div>
   <div class="ov-lab">Pilih overlay</div>
   <div class="ov-item"><button type="button" class="ov-go" data-t="timer">⏱️ Overlay Timer</button><button type="button" class="ov-cp" data-t="timer">📋 Salin link</button></div>
   <div class="ov-item"><button type="button" class="ov-go" data-t="notif">🔔 Overlay Notif</button><button type="button" class="ov-cp" data-t="notif">📋 Salin link</button></div>
@@ -437,10 +435,7 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
 </style>
 <script>
 (function(){
-  var pk=document.getElementById('ovPick'),bgs=document.getElementById('ovBgs'),stat=document.getElementById('ovStat'),bg='chroma';
-  try{var v=localStorage.getItem('galOvBg');if(v==='chroma'||v==='transparent'||v==='dark')bg=v}catch(e){}
-  function mark(){bgs.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.bg===bg))})}
-  mark();
+  var pk=document.getElementById('ovPick'),stat=document.getElementById('ovStat'),bg='transparent'; // latar selalu transparan
   function url(b,relay,demo){
     var u=new URL('overlay.html',location.href).href+'?t='+b.dataset.t+'&bg='+bg;
     if(relay&&window.galRelay)u+='&r='+window.galRelay.id;
@@ -461,8 +456,7 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
     var t=e.target;if(!t.closest)return;
     if(t.closest('#menuOverlay')){pk.classList.add('open');window.ovStatus();return}
     if(t===pk||t.closest('#ovClose')){pk.classList.remove('open');return}
-    var b=t.closest('#ovPick .ov-bgs button');if(b){bg=b.dataset.bg;try{localStorage.setItem('galOvBg',bg)}catch(x){}mark();return}
-    b=t.closest('#ovPick .ov-go');if(b){if(b.id==='hdEdit'){window.hdOpen&&window.hdOpen();return}window.open(url(b,false,b.dataset.demo==='1'),'galOv_'+b.dataset.t+(b.dataset.demo?'_test':''),size(b)+',resizable=yes');return}
+    var b=t.closest('#ovPick .ov-go');if(b){if(b.id==='hdEdit'){window.hdOpen&&window.hdOpen();return}window.open(url(b,false,b.dataset.demo==='1'),'galOv_'+b.dataset.t+(b.dataset.demo?'_test':''),size(b)+',resizable=yes');return}
     b=t.closest('#ovPick .ov-cp');if(b){copy(url(b,true,false),b)}
   });
 })();
