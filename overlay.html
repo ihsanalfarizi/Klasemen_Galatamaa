@@ -96,13 +96,13 @@ body.bg-chroma{--bgc:#00B140}
 @media (prefers-reduced-motion:reduce){.tcard.warn,.tcard.end{animation:none}}
 </style>
 </head>
-<body class="bg-chroma">
+<body class="bg-transparent">
 <div id="app"></div>
 <script>
 (function(){
   var Q=new URLSearchParams(location.search);
   var TYPE=Q.get('t')==='notif'?'notif':Q.get('t')==='hadiah'?'hadiah':'timer';
-  var BG=['chroma','transparent','dark'].indexOf(Q.get('bg'))>-1?Q.get('bg'):'chroma';
+  var BG=['chroma','transparent','dark'].indexOf(Q.get('bg'))>-1?Q.get('bg'):'transparent';
   document.body.className='bg-'+BG;
   var R=Q.get('r')||'',DEMO=Q.get('demo')==='1';
   var app=document.getElementById('app');
