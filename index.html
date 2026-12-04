@@ -6,6 +6,8 @@
 <meta name="color-scheme" content="light dark">
 <script>try{var _t=localStorage.getItem('galTheme');if(!_t&&matchMedia('(prefers-color-scheme: dark)').matches)_t='dark';if(_t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <title>Klasemen Galatama</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--grid:#C3D6C8;--ink:#000;--muted:#4A4A4A;--sheet-bg:#EAF3EC;--cell-bg:#fff;--stripe:#DCEFE1;--head-bg:#1E8E3E;--green:#137E43;--red:#C0392B;--sel:#107C41;--fs:16px;--bd:#123422;color-scheme:light}
@@ -399,6 +401,7 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
 <!-- ===== AKHIR GERBANG TOKEN ===== -->
 
 <div id="menu" class="open">
+  <img class="mlogo" src="images/taaronnn7.gif" alt="Taaronnn7 Store" onerror="this.style.display='none'">
   <div class="menu-title">
     <h1>Klasemen Galatama</h1>
     <div class="menu-by"><i>by</i><b>Aaronn</b><em>✦</em></div>
@@ -1477,6 +1480,9 @@ body.clan:not(.duo) #brDock #plusFab.solo-only{display:inline-flex;visibility:hi
 </style>
 <style id="menuBig">
 #menu{gap:clamp(14px,2.6vh,36px)}
+#menu>.mlogo{display:block;width:clamp(96px,10vw,230px);height:auto;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.35);animation:mnUp .7s backwards}
+@media (min-width:1500px){#menu>.mlogo{position:absolute;top:22px;left:26px;z-index:2}}
+@media (max-width:1499px){#menu>.mlogo{width:clamp(90px,16vh,130px);margin-bottom:-6px}}
 #menu h1{font-size:clamp(40px,min(7.8vw,11vh),116px)}
 .menu-by{margin-top:clamp(6px,1.2vh,16px)}
 .menu-by i{font-size:clamp(16px,min(2.1vw,3vh),30px)}
