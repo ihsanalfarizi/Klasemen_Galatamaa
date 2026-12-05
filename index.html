@@ -878,9 +878,10 @@ function autoGrow(input,minEm,padEm){
   if(document.fonts)document.fonts.ready.then(fit);
 }
 autoGrow($('addUsn'));
+(function(){const i=$('addUsn');let busy=0;const f=()=>{if(busy)return;busy=1;i.style.fontSize='';let fs=parseFloat(getComputedStyle(i).fontSize);while(i.scrollWidth>i.clientWidth+1&&fs>12){fs--;i.style.fontSize=fs+'px'}busy=0};i.addEventListener('input',f);addEventListener('resize',f);if(window.ResizeObserver){try{new ResizeObserver(f).observe(i)}catch(e){}}if(document.fonts)document.fonts.ready.then(f);setTimeout(f,300)})();
 const mapIn=$('addMap');
 ['Sisyphus Isle','Planet Observatory','Megalodon','Creater','Glacial'].forEach(n=>{const o=mk('option');o.value=n.toUpperCase();$('mapList').appendChild(o)});
-autoGrow(mapIn,9,3);let mapPrev='';
+autoGrow(mapIn,3.6,.2);let mapPrev='';
 (function(){const rf=()=>requestAnimationFrame(()=>_grows.forEach(i=>i.fitSize&&i.fitSize()));addEventListener('resize',rf);try{new MutationObserver(rf).observe(document.body,{attributes:true,attributeFilter:['class','style']})}catch(e){}if(window.ResizeObserver){try{new ResizeObserver(rf).observe(document.documentElement)}catch(e){}}setTimeout(rf,300);})();
 mapIn.addEventListener('focus',()=>{mapPrev=mapIn.value;if(mapIn.value){mapIn.value='';mapIn.fitSize()}});
 mapIn.addEventListener('blur',()=>{if(!mapIn.value.trim()&&mapPrev)mapIn.value=mapPrev;mapPrev='';mapIn.fitSize()});
@@ -1619,6 +1620,16 @@ tr.dr-tie td.poin-cell::after{content:'\2694\FE0E SERI #' attr(data-rk);backgrou
 .menu-links{gap:clamp(14px,1.4vw,26px)}
 .mlink{padding:clamp(12px,1.9vh,22px) clamp(20px,1.8vw,34px);font-size:clamp(17px,min(1.6vw,2.7vh),30px);gap:clamp(12px,1.2vw,20px)}
 .mlink .mi{font-size:1.7em}
+/* ===== FIX: ADD & MAP selalu kelihatan semua, padding MAP dirapatkan ===== */
+.top-row .badge-row{flex-wrap:nowrap;min-width:0}
+.top-row .badge-row>.usn-set:not(.map-set){flex:1 1 0;min-width:0;overflow:hidden}
+.top-row .badge-row>.usn-set:not(.map-set)>span:first-child{flex:0 0 auto}
+.top-row .badge-row>.usn-set:not(.map-set)>input{width:auto!important;flex:1 1 0;min-width:0;text-overflow:ellipsis}
+.top-row .badge-row>.map-set{flex:0 0 auto;min-width:0;overflow:hidden}
+.top-row .badge-row>.map-set>span:first-child{flex:0 0 auto}
+.top-row .badge-row>.map-set>input{flex:0 0 auto;padding:0 .05em;text-align:center;text-overflow:clip}
+.top-row .badge-row .slot-badge:not(#slotInfo)>span:first-child{padding:.4em .45em;margin-right:.15em}
+.top-row .badge-row .map-set{padding:0 .12em}
 </style>
 </body>
 </html>
