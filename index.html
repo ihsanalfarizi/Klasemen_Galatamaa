@@ -436,7 +436,7 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
     <button data-mode="duo"><span class="ic">👥</span>Galatama Duo<small>9 tim × 2 akun · ranking tim</small></button>
     <button data-mode="clan"><span class="ic">🛡️</span>Galatama Clan<small>6 clan × 3 akun · ranking clan</small></button>
   </div>
-  <div class="colpick" id="colPick"><div class="colpick-t">Kolom yang ditampilkan<small>NO &amp; NAMA selalu tampil · pilihan tersimpan</small></div><div class="colpick-l"><label data-k="pay" class="on"><input type="checkbox" checked>Status / Pay</label><label data-k="nick" class="on"><input type="checkbox" checked>Display Nama</label><label data-k="pts" class="on"><input type="checkbox" checked>Point</label><label data-k="join" class="on"><input type="checkbox" checked>Absen</label><label data-k="hist" class="on"><input type="checkbox" checked>History</label></div></div>
+  <div class="colpick" id="colPick"><div class="colpick-t">Kolom yang ditampilkan<small>NO, NAMA, DISPLAY NAMA &amp; POINT selalu tampil · pilihan tersimpan</small></div><div class="colpick-l"><label data-k="pay" class="on"><input type="checkbox" checked>Status / Pay</label><label data-k="fish" class="on"><input type="checkbox" checked>Tombol P (Ikan)</label><label data-k="join" class="on"><input type="checkbox" checked>Absen</label><label data-k="hist" class="on"><input type="checkbox" checked>History</label></div></div>
   <div class="menu-links" style="margin-top:0"><button type="button" class="mlink" id="menuPalette" onclick="window.cpOpen&&cpOpen()" style="cursor:pointer;font-family:inherit"><span class="mi">🎨</span><span><small>Tampilan</small>Pilih Warna</span></button></div>
   <div class="menu-links">
     <a style="display:none" data-off="tiktok1" class="mlink" href="https://www.tiktok.com/@taaronnn7" target="_blank" rel="noopener">
@@ -576,8 +576,8 @@ function dramaCheck(before,after){ // umumkan hanya kejadian BARU, tie lebih uta
   Object.keys(after.tie).forEach(p=>{const a=after.tie[p],b=before.tie[p];if(!b||idsOf(b.teams)!==idsOf(a.teams))pick({kind:'tie',rank:a.rank,p,a})});
   if(!ev)Object.keys(after.close).forEach(p=>{const a=after.close[p],b=before.close[p];if(!b||idsOf(b.hi)!==idsOf(a.hi)||idsOf(b.lo)!==idsOf(a.lo))pick({kind:'close',rank:a.rank,p,a})});
   if(!ev)return;
-  if(ev.kind==='tie')dramaToast('tie','\u2694\uFE0F','SERI!',nameList(ev.a.teams)+' sama-sama '+ev.p+' poin','Rebutan juara '+ev.a.rank);
-  else dramaToast('close','\uD83D\uDD25','TIPIS!',nameList(ev.a.hi)+' ('+ev.p+') vs '+nameList(ev.a.lo)+' ('+(ev.p-1)+')','Selisih 1 poin \u2022 rebutan juara '+ev.a.rank);
+  if(ev.kind==='tie')dramaToast('tie','\u2694\uFE0F','SERI!','Di posisi '+ev.a.rank,'');
+  else dramaToast('close','\uD83D\uDD25','TIPIS!','Beda 1 poin dari posisi '+ev.a.rank,'');
 }
 function dramaToast(kind,icon,title,line,label){
   if(!NOTIF_ON)return;
@@ -586,7 +586,7 @@ function dramaToast(kind,icon,title,line,label){
     const el=mk('div','pt-toast drama dr-'+kind,'<span class="pt-delta"></span><div><div class="pt-who"></div><div class="pt-after"></div><div class="pt-label"></div></div>');
     el.querySelector('.pt-delta').textContent=icon;el.querySelector('.pt-who').textContent=title;
     const af=el.querySelector('.pt-after');af.textContent=line;
-    el.querySelector('.pt-label').textContent=label;
+    const lbl=el.querySelector('.pt-label');lbl.textContent=label;if(!label)lbl.style.display='none';
     stack.appendChild(el);while(stack.children.length>4)stack.firstChild.remove();
     requestAnimationFrame(()=>el.classList.add('show'));
     if(kind==='tie'){beep(440,.12,.3);beep(660,.12,.3,.14);beep(880,.35,.35,.28)}
@@ -799,13 +799,13 @@ function buildRow(t,rank,o){
   const tdPts=mk('td','poin-cell'),w=mk('div','points-wrap'),pi=mk('input','points');pi.type='text';pi.value=t.points;pi.readOnly=true;pi.tabIndex=-1;
   const pm=mk('button','pm-btn','±');pm.type='button';pm.title='Tambah / kurangi poin';pm.addEventListener('click',()=>openPm(t.id,pm));
   const fb=mk('button','fish-btn','<img src="'+FISH_IMG+'" alt="" draggable="false">');fb.type='button';fb.title='Tambah poin berdasarkan ikan';fb.addEventListener('click',()=>openFish(t.id));
-  w.append(pi,pm);tdPts.appendChild(w);
+  w.append(pi,pm,fb);tdPts.appendChild(w);
 
   let tdPay=null;
   if(solo_){ // kolom Pay: klik = tandai bayar, dblclick = edit
     tdPay=mk('td','center');const p=mk('input','pay-input');p.type='text';p.maxLength=10;p.placeholder='-';p.autocomplete='off';p.value=t.pay||'';
-    const fit=()=>{const n=p.value.length;p.style.fontSize=n<=3?'':n===4?'.9em':'.72em'};
-    const ref=()=>{const f=(t.pay||'')!=='';p.readOnly=f;if(f)p.value=t.pay.slice(0,3);p.classList.toggle('locked',f);p.classList.toggle('done',f&&t.paid);
+    const fit=()=>{const n=p.value.length;p.style.fontSize=n<=3?'':n===4?'.8em':'.72em'};
+    const ref=()=>{const f=(t.pay||'')!=='';p.readOnly=f;if(f)p.value=t.pay.slice(0,4);p.classList.toggle('locked',f);p.classList.toggle('done',f&&t.paid);
       p.title=!f?'Isi angka/huruf dulu':'Isi: '+t.pay+' — klik: tandai bayar/batal, klik 2x: edit';fit()};
     ref();
     p.addEventListener('input',()=>{t.pay=p.value.trim();if(!t.pay)t.paid=false;p.classList.toggle('done',t.paid&&!!t.pay);fit()});
@@ -992,11 +992,11 @@ setInterval(timerTick,200);timerUI();
 // ===== Mode, tema, skala =====
 const COLS={solo:[6,22,7,30,21,6.5,7.5],clan:[6,28,35,18.5,6,6.5],duo:[6,28,35,18.5,6,6.5]};
 const COLKEYS={solo:['no','nama','pay','nick','pts','join','hist'],clan:['no','nama','nick','pts','join','hist'],duo:['no','nama','nick','pts','join','hist']};
-const COLSEL=(function(){const d={pay:1,nick:1,pts:1,join:1,hist:1};try{const o=JSON.parse(localStorage.getItem('galCols')||'null');if(o)for(const k in d)if(o[k]===0||o[k]===false)d[k]=0}catch(e){}return d})();
-function colOn(k){return k==='no'||k==='nama'||COLSEL[k]!==0}
+const COLSEL=(function(){const d={pay:1,nick:1,pts:1,join:1,hist:1,fish:1};try{const o=JSON.parse(localStorage.getItem('galCols')||'null');if(o)for(const k in d)if(o[k]===0||o[k]===false)d[k]=0}catch(e){}return d})();
+function colOn(k){return k==='no'||k==='nama'||k==='nick'||k==='pts'||COLSEL[k]!==0}
 function visCols(){const ks=COLKEYS[M||'solo'];return ks.filter(colOn).length}
 function applyCols(){
-  ['pay','nick','pts','join','hist'].forEach(k=>document.body.classList.toggle('hc-'+k,!colOn(k)));
+  ['pay','nick','pts','join','hist','fish'].forEach(k=>document.body.classList.toggle('hc-'+k,!colOn(k)));
   document.querySelectorAll('#colPick label').forEach(l=>{const on=colOn(l.dataset.k);l.classList.toggle('on',on);l.querySelector('input').checked=on});
   const m=M||'solo',ks=COLKEYS[m],w=COLS[m],keep=ks.map((k,i)=>colOn(k)?w[i]:null).filter(x=>x!==null),sum=keep.reduce((a,b)=>a+b,0)||1;
   document.querySelectorAll('colgroup').forEach(cg=>cg.innerHTML=keep.map(x=>'<col style="width:'+(x/sum*100).toFixed(3)+'%">').join(''));
@@ -1140,7 +1140,26 @@ body.duo #colorFab{font-size:18px}
 #addMap::-webkit-calendar-picker-indicator,#addMap::-webkit-list-button{display:none!important;opacity:0;pointer-events:none;width:0;margin:0}
 #addMap{appearance:none;-webkit-appearance:none}
 /* tombol ikan (P) disembunyikan -> kotak POINT lebih besar */
-.fish-btn{display:none!important}
+.fish-btn{display:flex!important;width:1.9em;height:1.5em;font-size:.9em;margin:0 0 0 .08em;border-radius:7px;border-width:2px}
+.fish-btn img{height:1.15em}
+.points-wrap>input.points{flex-shrink:1;min-width:1.2em}
+.points-wrap{padding:0}
+td.poin-cell{padding:1px 0!important}
+body.hc-fish .fish-btn{display:none!important}
+/* notif SERI / TIPIS diperbesar */
+.pt-toast.drama{gap:14px;padding:10px 22px;border-width:2px;border-radius:14px}
+.pt-toast.drama .pt-delta{font-size:40px}
+.pt-toast.drama .pt-who{font-size:30px}
+.pt-toast.drama .pt-after{font-size:19px}
+/* ===== Kolom POINT dirapatkan: kotak angka mengisi ruang, tombol menempel ===== */
+td.poin-cell{padding:0!important}
+.points-wrap{width:100%;gap:0;padding:0;justify-content:center}
+.points-wrap>input.points{flex:0 1 auto;width:1.75em;min-width:1.2em;margin:0;border-width:3px;height:1.15em;line-height:1.2;padding:0 .1em}
+.points-wrap .pm-btn{margin:0 0 0 2px;width:1.7em;height:1.35em;flex:0 0 auto}
+.points-wrap .fish-btn{margin:0 0 0 2px;width:1.7em;height:1.35em;flex:0 0 auto}
+.points-wrap .fish-btn img{height:1em}
+body.hc-fish .points-wrap{gap:0}
+body.hc-fish input.points{margin-right:0}
 input.points{font-size:calc(var(--pt)*1.3);width:1.75em;margin-right:0}
 td.poin-cell{padding:1px 0}
 .points-wrap{gap:0}
