@@ -436,6 +436,7 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
     <button data-mode="duo"><span class="ic">👥</span>Galatama Duo<small>9 tim × 2 akun · ranking tim</small></button>
     <button data-mode="clan"><span class="ic">🛡️</span>Galatama Clan<small>6 clan × 3 akun · ranking clan</small></button>
   </div>
+  <div class="colpick" id="colPick"><div class="colpick-t">Kolom yang ditampilkan<small>NO &amp; NAMA selalu tampil · pilihan tersimpan</small></div><div class="colpick-l"><label data-k="pay" class="on"><input type="checkbox" checked>Status / Pay</label><label data-k="nick" class="on"><input type="checkbox" checked>Display Nama</label><label data-k="pts" class="on"><input type="checkbox" checked>Point</label><label data-k="join" class="on"><input type="checkbox" checked>Absen</label><label data-k="hist" class="on"><input type="checkbox" checked>History</label></div></div>
   <div class="menu-links" style="margin-top:0"><button type="button" class="mlink" id="menuPalette" onclick="window.cpOpen&&cpOpen()" style="cursor:pointer;font-family:inherit"><span class="mi">🎨</span><span><small>Tampilan</small>Pilih Warna</span></button></div>
   <div class="menu-links">
     <a style="display:none" data-off="tiktok1" class="mlink" href="https://www.tiktok.com/@taaronnn7" target="_blank" rel="noopener">
@@ -823,6 +824,7 @@ function buildRow(t,rank,o){
   if(t.history.length)hb.appendChild(mk('span','hist-count',t.history.length));
   hb.addEventListener('click',()=>openHistory(t.id));tdHist.appendChild(hb);
 
+  tdNick.classList.add('c-nick');tdPts.classList.add('c-pts');tdJoin.classList.add('c-join');tdHist.classList.add('c-hist');if(tdPay)tdPay.classList.add('c-pay');
   const cells=solo_?[tdRank,tdName,tdPay,tdNick,tdPts,tdJoin,tdHist]:[tdRank,tdName,tdNick,tdPts,tdJoin,tdHist];
   if(t.flash&&Date.now()-t.flash.time<FLASH_MS){
     tr.classList.add(t.flash.dir==='up'?'flash-up':'flash-down');
@@ -836,7 +838,7 @@ function clanHeader(c,r,total){
   const tr=mk('tr','ch'+(total>0&&r<=3?' rank-'+r:''));
   const PAL={1:['#9A6A00','#FFC400'],2:['#5F6F7A','#B8C4CC'],3:['#7A410C','#E58E3A']},[dk,mn]=PAL[r]||['#0D47A1','#2196F3'];
   const td=mk('td',null,'<div class="chin"><span class="rkw"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="'+mn+'" stroke="'+dk+'" stroke-width="4"/><text x="32" y="44" text-anchor="middle" font-family="Lexend,Arial" font-weight="800" font-size="36" fill="#fff" stroke="'+dk+'" stroke-width="4" stroke-linejoin="round" paint-order="stroke">'+r+'</text></svg></span><input type="text" class="clan-name" placeholder="'+(M==='duo'?'Nama Tim':'Nama Clan')+'"><span class="cinfo"><span>TOTAL</span><span>POINT</span></span><span class="ctot"><b>'+total+'</b></span></div>');
-  td.colSpan=6;tr.style.setProperty('--cc',CLAN_COLORS[c.id-1]);
+  td.colSpan=visCols();tr.style.setProperty('--cc',CLAN_COLORS[c.id-1]);
   const inp=td.querySelector('input');inp.value=c.name;inp.addEventListener('input',()=>{c.name=inp.value;renderLog()});
   tr.appendChild(td);
   if(c.flash&&Date.now()-c.flash.time<FLASH_MS){tr.classList.add(c.flash.dir==='up'?'flash-up':'flash-down');td.style.animationDelay='-'+(Date.now()-c.flash.time)+'ms'}
@@ -855,7 +857,7 @@ function render(){
     ranks(s,cTotal,()=>0);
     s.forEach((c,i)=>{
       const body=M==='duo'?(i===0?$('tableBodyFirst'):i<=4?top:bot):(i<split?top:bot); // Duo: peringkat 1 sendiri di paling atas
-      if(body.children.length){const sp=mk('tr','cs');const td=mk('td');td.colSpan=6;sp.appendChild(td);body.appendChild(sp)}
+      if(body.children.length){const sp=mk('tr','cs');const td=mk('td');td.colSpan=visCols();sp.appendChild(td);body.appendChild(sp)}
       body.appendChild(clanHeader(c,cr[c.id],cTotal(c)));
       const list=cTeams(c).sort((a,b)=>b.points-a.points||a.slot-b.slot);
       list.forEach((t,p)=>body.appendChild(buildRow(t,p+1,{alt:p%2===1,last:p===list.length-1})));
@@ -880,7 +882,7 @@ function autoGrow(input,minEm,padEm){
 autoGrow($('addUsn'));
 (function(){const i=$('addUsn');let busy=0;const f=()=>{if(busy)return;busy=1;i.style.fontSize='';let fs=parseFloat(getComputedStyle(i).fontSize);while(i.scrollWidth>i.clientWidth+1&&fs>12){fs--;i.style.fontSize=fs+'px'}busy=0};i.addEventListener('input',f);addEventListener('resize',f);if(window.ResizeObserver){try{new ResizeObserver(f).observe(i)}catch(e){}}if(document.fonts)document.fonts.ready.then(f);setTimeout(f,300)})();
 const mapIn=$('addMap');
-['Sisyphus Isle','Planet Observatory','Megalodon','Creater','Glacial'].forEach(n=>{const o=mk('option');o.value=n.toUpperCase();$('mapList').appendChild(o)});
+['Sisyphus Isle','Planet Observatory','Megalodon','Dark Megalodon','Creater','Glacial Serpent','Weather Machine'].forEach(n=>{const o=mk('option');o.value=n.toUpperCase();$('mapList').appendChild(o)});
 autoGrow(mapIn,3.6,.2);let mapPrev='';
 (function(){const rf=()=>requestAnimationFrame(()=>_grows.forEach(i=>i.fitSize&&i.fitSize()));addEventListener('resize',rf);try{new MutationObserver(rf).observe(document.body,{attributes:true,attributeFilter:['class','style']})}catch(e){}if(window.ResizeObserver){try{new ResizeObserver(rf).observe(document.documentElement)}catch(e){}}setTimeout(rf,300);})();
 mapIn.addEventListener('focus',()=>{mapPrev=mapIn.value;if(mapIn.value){mapIn.value='';mapIn.fitSize()}});
@@ -988,7 +990,27 @@ $('tAddBtn').addEventListener('click',()=>{const m=Math.max(0,parseInt($('tAddM'
 setInterval(timerTick,200);timerUI();
 
 // ===== Mode, tema, skala =====
-const COLS={solo:[6,23,7,31,22,5,5],clan:[6,28,35,18.5,6,6.5],duo:[6,28,35,18.5,6,6.5]};
+const COLS={solo:[6,22,7,30,21,6.5,7.5],clan:[6,28,35,18.5,6,6.5],duo:[6,28,35,18.5,6,6.5]};
+const COLKEYS={solo:['no','nama','pay','nick','pts','join','hist'],clan:['no','nama','nick','pts','join','hist'],duo:['no','nama','nick','pts','join','hist']};
+const COLSEL=(function(){const d={pay:1,nick:1,pts:1,join:1,hist:1};try{const o=JSON.parse(localStorage.getItem('galCols')||'null');if(o)for(const k in d)if(o[k]===0||o[k]===false)d[k]=0}catch(e){}return d})();
+function colOn(k){return k==='no'||k==='nama'||COLSEL[k]!==0}
+function visCols(){const ks=COLKEYS[M||'solo'];return ks.filter(colOn).length}
+function applyCols(){
+  ['pay','nick','pts','join','hist'].forEach(k=>document.body.classList.toggle('hc-'+k,!colOn(k)));
+  document.querySelectorAll('#colPick label').forEach(l=>{const on=colOn(l.dataset.k);l.classList.toggle('on',on);l.querySelector('input').checked=on});
+  const m=M||'solo',ks=COLKEYS[m],w=COLS[m],keep=ks.map((k,i)=>colOn(k)?w[i]:null).filter(x=>x!==null),sum=keep.reduce((a,b)=>a+b,0)||1;
+  document.querySelectorAll('colgroup').forEach(cg=>cg.innerHTML=keep.map(x=>'<col style="width:'+(x/sum*100).toFixed(3)+'%">').join(''));
+}
+(function(){
+  const cls=['','','c-pay','c-nick','c-pts','c-join','c-hist'];
+  document.querySelectorAll('#firstRow thead tr, #mainTables thead tr').forEach(tr=>[...tr.children].forEach((th,i)=>{if(cls[i])th.classList.add(cls[i])}));
+  document.querySelectorAll('#colPick label').forEach(l=>l.addEventListener('click',e=>{
+    e.preventDefault();const k=l.dataset.k;COLSEL[k]=colOn(k)?0:1;
+    try{localStorage.setItem('galCols',JSON.stringify(COLSEL))}catch(er){}
+    applyCols();if(M)render();
+  }));
+  applyCols();
+})();
 function fitToScreen(){
   const wrap=document.querySelector('.wrap'),avail=document.documentElement.clientWidth-20;
   if(M==='duo'){ // full layar: bar atas ukuran Clan (lebar 1700), bagian tim mengecil/membesar sampai pas tinggi layar
@@ -1011,7 +1033,7 @@ function fitToScreen(){
 function setMode(m){
   M=m;try{sessionStorage.setItem('galMode',m)}catch(e){}
   document.body.classList.remove('solo','clan','duo');document.body.classList.add(m==='solo'?'solo':'clan');if(m==='duo')document.body.classList.add('duo'); // Duo memakai tampilan Clan
-  document.querySelectorAll('colgroup').forEach(cg=>cg.innerHTML=COLS[m].map(w=>'<col style="width:'+w+'%">').join(''));
+  applyCols();
   document.title=m==='solo'?'Klasemen Galatama Solo':m==='duo'?'Klasemen Galtam Duo':'Klasemen Galtam Clan';
   const br=document.querySelector('.bottom-row');(m==='duo'?$('colF'):document.querySelector('.panel')).appendChild(br); // Duo: riwayat di kiri bawah; Created By ikut di bawah dock
   $('firstRow').style.display=m==='duo'?'grid':'none';
@@ -1630,6 +1652,18 @@ tr.dr-tie td.poin-cell::after{content:'\2694\FE0E SERI #' attr(data-rk);backgrou
 .top-row .badge-row>.map-set>input{flex:0 0 auto;padding:0 .05em;text-align:center;text-overflow:clip}
 .top-row .badge-row .slot-badge:not(#slotInfo)>span:first-child{padding:.4em .45em;margin-right:.15em}
 .top-row .badge-row .map-set{padding:0 .12em}
+/* Pilihan kolom di menu awal */
+.colpick{display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:1}
+.colpick-t{font-weight:800;font-size:clamp(16px,min(1.5vw,2.6vh),24px);color:#fff;text-align:center}
+.colpick-t small{display:block;font-weight:500;font-size:.68em;color:rgba(255,255,255,.7)}
+.colpick-l{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.colpick label{display:inline-flex;align-items:center;gap:8px;padding:.5em 1.2em;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.10);color:rgba(255,255,255,.8);font-weight:700;font-size:clamp(14px,min(1.3vw,2.3vh),20px);cursor:pointer;user-select:none;transition:.15s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.colpick label.on{background:linear-gradient(180deg,var(--a1,#2FAE55),var(--a2,#12703A));border-color:#fff;color:#fff;box-shadow:0 0 14px color-mix(in srgb,var(--a1,#2FAE55) 60%,transparent)}
+.colpick input{display:none}
+.colpick label::before{content:'';width:1em;height:1em;border-radius:4px;border:2px solid currentColor;display:inline-block;box-sizing:border-box}
+.colpick label.on::before{content:'✓';display:inline-flex;align-items:center;justify-content:center;font-size:.8em;line-height:1}
+body.hc-pay .c-pay,body.hc-nick .c-nick,body.hc-pts .c-pts,body.hc-join .c-join,body.hc-hist .c-hist{display:none}
+th:nth-child(6),th:nth-child(7){font-size:.5em;padding:.3em 0}
 </style>
 </body>
 </html>
