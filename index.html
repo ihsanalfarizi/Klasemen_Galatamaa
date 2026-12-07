@@ -250,7 +250,7 @@ body.clan:not(.duo) .log-scroll{font-size:calc(var(--fs)*var(--k));height:calc(1
 
 .rst-btn{cursor:pointer;font-family:inherit;color:var(--ink);padding:0 .6em}.rst-btn svg{width:1em;height:1em}
 .rst-btn.arm{background:var(--red);border-color:var(--red);color:#fff}
-.rst-box{max-width:380px}.rst-box .modal-title{font-size:22px}.rst-box .modal-title small{font-size:15px}.rst-body{padding:18px 22px 22px;font-size:18px;font-weight:600;text-align:center}.rst-act{display:flex;gap:12px;margin-top:18px}.rst-act button{flex:1;font-family:inherit;font-weight:700;font-size:18px;padding:10px 0;border-radius:6px;cursor:pointer}.rst-no{background:var(--cell-bg);color:var(--ink);border:2px solid var(--grid)}.rst-yes{background:var(--red);color:#fff;border:2px solid var(--red)}
+.rst-box{max-width:380px}.rst-box .modal-title{font-size:22px}.rst-box .modal-title small{font-size:15px}.rst-body{padding:18px 22px 22px;font-size:18px;font-weight:600;text-align:center}.rst-act{display:flex;gap:12px;margin-top:18px}.rst-act button{flex:1;font-family:inherit;font-weight:700;font-size:18px;padding:10px 0;border-radius:6px;cursor:pointer}.rst-no{background:var(--cell-bg);color:var(--ink);border:2px solid var(--grid)}.rst-yes{background:var(--red);color:#fff;border:2px solid var(--red)}.rst-col{flex-direction:column;gap:10px}.rst-col button small{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px}.rst-pt{background:#e0a100;color:#1b1b1b;border:2px solid #e0a100}
 
 /* ===== Tampilan laut ===== */
 body{background:radial-gradient(900px 380px at 50% -80px,rgba(30,142,62,.20),transparent 70%),linear-gradient(180deg,#D9EEDD 0,#EAF3EC 360px);background-attachment:fixed}
@@ -485,7 +485,7 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
   </div>
   <div class="bottom-row">
     <div class="log-panel"><div class="log-scroll"><table class="log-table"><tbody id="logBody"></tbody></table></div></div>
-    <div id="brDock"><div class="dock-row"><div class="slot-badge solo-only" id="plusFab" title="Poin bonus otomatis jika kolom Pay berisi BIN"><span>+POINT BIN</span><input type="number" id="plusDefault" value="0" step="1"></div><button type="button" class="rst-btn" id="rstPoin" title="Reset semua data"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>RESET</span></button><button type="button" class="rst-btn" id="notifBtn" aria-pressed="true" title="Notifikasi poin"><span><b class="nb-ic">🔔</b><i class="nb-tx">NOTIF: ON</i></span></button></div><div class="copyright">&copy; <span class="adm-trigger" id="admTrigger">By Aaron</span></div></div>
+    <div id="brDock"><div class="dock-row"><div class="slot-badge solo-only" id="plusFab" title="Poin bonus otomatis jika kolom Pay berisi BIN"><span>+POINT BIN</span><input type="number" id="plusDefault" value="0" step="1"></div><button type="button" class="rst-btn" id="rstPoin" title="Reset poin / keseluruhan"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>RESET</span></button><button type="button" class="rst-btn" id="notifBtn" aria-pressed="true" title="Notifikasi poin"><span><b class="nb-ic">🔔</b><i class="nb-tx">NOTIF: ON</i></span></button></div><div class="copyright">&copy; <span class="adm-trigger" id="admTrigger">By Aaron</span></div></div>
   </div>
 </div></div>
 
@@ -501,7 +501,7 @@ function makeToken(secret,dev){var h=sha256(secret+'|'+dev),A='ABCDEFGHJKLMNPQRS
 <div class="modal-overlay" id="fishModal"><div class="modal-box"><div class="modal-head"><div class="modal-title">Tarik Ikan<small id="fishSub"></small></div><button type="button" class="modal-close" data-close>✕</button></div><div id="fishList"></div><div class="fish-foot"><span>Total: <b id="fishTotal">+0</b></span><button type="button" class="fish-ok" id="fishOk">Tambah</button></div></div></div>
 <div class="modal-overlay" id="pmModal"><div class="modal-box"><div class="modal-head"><div class="modal-title">Tambah / Kurang Poin<small id="pmSub"></small></div><button type="button" class="modal-close" data-close>✕</button></div><div class="pm-grid" id="pmGrid"></div></div></div>
 <div class="modal-overlay" id="rcModal"><div class="modal-box" style="max-width:340px"><div class="modal-head"><div class="modal-title">Warna Baris<small id="rcSub"></small></div><button type="button" class="modal-close" data-close>✕</button></div><div class="rc-body"><div class="rc-grid" id="rcGrid"></div><div class="rc-act"><label class="rc-custom">Warna lain <input type="color" id="rcCustom" value="#E53935"></label><button type="button" id="rcClear">Hapus warna</button></div></div></div></div>
-<div class="modal-overlay" id="rstModal"><div class="modal-box rst-box"><div class="modal-head"><div class="modal-title">Reset Semua<small>Poin, nama, display &amp; pay dikosongkan</small></div></div><div class="rst-body">Yakin ingin mereset semua data?<div class="rst-act"><button type="button" class="rst-no" data-close>Tidak</button><button type="button" class="rst-yes" id="rstYes">Ya</button></div></div></div></div>
+<div class="modal-overlay" id="rstModal"><div class="modal-box rst-box"><div class="modal-head"><div class="modal-title">Reset<small>Pilih data yang ingin direset</small></div></div><div class="rst-body">Mau reset apa?<div class="rst-act rst-col"><button type="button" class="rst-pt" id="rstPtOnly">Poin Saja<small>Nama, display &amp; pay tetap</small></button><button type="button" class="rst-yes" id="rstYes">Keseluruhan<small>Poin, nama, display &amp; pay dikosongkan</small></button><button type="button" class="rst-no" data-close>Batal</button></div></div></div></div>
 
 <script>
 const $=id=>document.getElementById(id), $$=s=>document.querySelectorAll(s);
@@ -639,6 +639,13 @@ function updateSlotInfo(){
 // ===== Reset poin (popup Ya / Tidak) =====
 (function(){
   $('rstPoin').addEventListener('click',()=>{if(!M)return;closeAll();$('rstModal').classList.add('open')});
+  $('rstPtOnly').addEventListener('click',()=>{
+    closeAll();
+    TS().forEach(t=>Object.assign(t,{points:0,binGiven:0,history:[],flash:null})); // hanya poin & riwayat; nama, display, pay tetap
+    CL().forEach(c=>{c.flash=null});
+    $('ptStack').innerHTML='';
+    render();
+  });
   $('rstYes').addEventListener('click',()=>{
     closeAll();
     TS().forEach(t=>{ // kembali ke kondisi awal: nama, display, pay, absen, merah, poin, history
