@@ -649,7 +649,7 @@ function updateSlotInfo(){
   $('rstYes').addEventListener('click',()=>{
     closeAll();
     TS().forEach(t=>{ // kembali ke kondisi awal: nama, display, pay, absen, merah, poin, history
-      Object.assign(t,{name:'',nickname:'',points:0,binGiven:0,pay:'',paid:false,joined:false,red:false,rc:'',history:[],flash:null});
+      Object.assign(t,{name:'',nickname:'',points:0,binGiven:0,pay:'',paid:false,joined:false,history:[],flash:null}); // warna merah (red/rc) tidak ikut direset
       if(M==='solo'&&t.id===20)Object.assign(t,{name:'Admin',nickname:'Admin',joined:true,pay:'D',paid:true}); // slot Admin tetap bawaan
     });
     CL().forEach((c,i)=>{c.flash=null;c.name=(M==='duo'?'Tim ':'Clan ')+(i+1)});
