@@ -1691,5 +1691,34 @@ tr.dr-tie td.poin-cell::after{content:'\2694\FE0E SERI #' attr(data-rk);backgrou
 body.hc-pay .c-pay,body.hc-nick .c-nick,body.hc-pts .c-pts,body.hc-join .c-join,body.hc-hist .c-hist{display:none}
 th:nth-child(6),th:nth-child(7){font-size:.5em;padding:.3em 0}
 </style>
+<script>
+// ===== Auto-refresh: halaman dimuat ulang otomatis jika index.html di server berubah =====
+(function(){
+  if(!/^https?:$/.test(location.protocol))return; // file:// tidak didukung
+  var CHECK_MS=15000,base=null,busy=false;
+  function hash(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+h}
+  function safe(){ // jangan reload saat popup terbuka atau countdown berjalan
+    if(document.querySelector('.modal-overlay.open'))return false;
+    if(typeof tState!=='undefined'&&tState==='cd')return false;
+    return true;
+  }
+  function check(){
+    if(busy)return;busy=true;
+    fetch(location.pathname+(location.search?location.search+'&':'?')+'_v='+Date.now(),{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw 0;return r.text()})
+      .then(function(t){
+        var h=hash(t);
+        if(base===null){base=h;return}
+        if(h!==base&&safe()){try{if(typeof save==='function')save()}catch(e){}location.reload()}
+      })
+      .catch(function(){})
+      .then(function(){busy=false});
+  }
+  setInterval(check,CHECK_MS);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+  window.addEventListener('focus',check);
+  check();
+})();
+</script>
 </body>
 </html>
